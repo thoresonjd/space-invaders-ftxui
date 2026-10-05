@@ -30,7 +30,7 @@ constexpr std::uint8_t min_swarm_rows = 3u;
 /**
  * @brief The maximum number of rows in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_rows = grid_height / 2u;
+constexpr std::uint8_t max_swarm_rows = grid_height / 4u;
 
 /**
  * @brief The minimum number of columns in the alien swarm.
@@ -40,7 +40,17 @@ constexpr std::uint8_t min_swarm_columns = 1u;
 /**
  * @brief The maximum number of columns in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_columns = grid_width / 2u;
+constexpr std::uint8_t max_swarm_columns = grid_width / 4u;
+
+/**
+ * @brief The starting positional offset of the alien swarm.
+ */
+constexpr std::uint8_t swarm_position_offset = 1u;
+
+/**
+ * @brief The positional offset of aliens within the swarm.
+ */
+constexpr std::uint8_t alien_position_offset = 1u;
 
 /**
  * @brief A coordinate within the game grid.
@@ -164,7 +174,11 @@ Coordinate Alien::get_position() const noexcept {
 			species = Alien::Species::Octopus;
 		}
 		for (std::uint8_t col = 0u; col < num_columns; col++) {
-			swarm.push_back(Alien(species, {.x = col, .y = row}));
+			Coordinate position = {
+				.x = static_cast<std::uint8_t>(col + swarm_position_offset + alien_position_offset * col),
+				.y = static_cast<std::uint8_t>(row + swarm_position_offset + alien_position_offset * row)
+			};
+			swarm.emplace_back(species, position);
 		}
 	}
 	return swarm;
@@ -172,7 +186,7 @@ Coordinate Alien::get_position() const noexcept {
 
 void space_invaders() {
 	// Initialize from file
-	const std::uint8_t num_alien_rows = 8u;
+	const std::uint8_t num_alien_rows = 5u;
 	const std::uint8_t num_alien_columns = 10u;
 	Swarm swarm = initialize_swarm(num_alien_rows, num_alien_columns);
 
