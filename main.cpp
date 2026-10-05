@@ -9,6 +9,8 @@
 #include <cassert>
 #include <cstdint>
 #include <vector>
+#include <thread>
+#include <chrono>
 
 namespace {
 
@@ -78,6 +80,15 @@ public:
 		Octopus = 30u
 	};
 
+	/**
+	 * @brief Enumeration of all directions in which an alien can travel.
+	 */
+	enum class Direction : std::uint8_t {
+		Left  = 0u,
+		Right = 1u,
+		Down  = 2u
+	};
+
 private:
 
 	/**
@@ -90,14 +101,31 @@ private:
 	 */
 	Coordinate position;
 
+	/**
+	 * @brief The direction of travel for the alien.
+	 */
+	Direction direction;
+
 public:
 
 	/**
 	 * @brief Construct an Alien object.
 	 * @param[in] alien_species The type/species of the alien.
 	 * @param[in] alien_position The alien's starting position.
+	 * @param[in] alien_direction The alient's starting direction of movement.
 	 */
-	Alien(const Species alien_species, const Coordinate alien_position) noexcept;
+	Alien(const Species alien_species, const Coordinate alien_position, const Direction alien_direction) noexcept;
+
+	/**
+	 * @brief Move the alien forward.
+	 */
+	void advance() noexcept;
+
+	/**
+	 * @brief Update the alien's direction of travel.
+	 * @param[in] alien_direction The new direction of travel.
+	 */
+	void set_direction(Direction alien_direction) noexcept;
 
 	/**
 	 * @brief Retrieve the species of the alien.
@@ -113,18 +141,76 @@ public:
 /**
  * @brief A collective swarm of invading aliens.
  */
-using Swarm = std::vector<Alien>;
+class Swarm {
+private:
 
-/**
- * @brief Create a swarm of alien invaders.
- *
- * Each alien in the swarm occupies a cell in a grid of rows and columns.
- *
- * @param[in] num_rows The number of rows in the swarm.
- * @param[in] num_columns The number of columns in the swarm.
- * @return A collection of Alien objects: a Swarm.
- */
-[[nodiscard]] Swarm initialize_swarm(const std::uint8_t num_rows, const std::uint8_t num_columns);
+	/**
+	 * @brief The underlying collection of aliens within the swarm.
+	 */
+	std::vector<Alien> aliens;
+
+	/**
+	 * @brief The number of rows comprising the swarm.
+	 */
+	std::uint8_t num_rows;
+
+	/**
+	 * @brief The number of columns comprising the swarm.
+	 */
+	std::uint8_t num_columns;
+
+	/**
+	 * @brief The direction the swarm is travelling in.
+	 */
+	Alien::Direction direction;
+
+	/**
+	 * @brief Create a swarm of alien invaders.
+	 *
+	 * Each alien in the swarm occupies a cell in a grid of rows and columns.
+	 *
+	 * @param[in] num_swarm_rows The number of rows comprising the swarm.
+	 * @param[in] num_swarm_columns The number of columns comprising the swarm.
+	 * @return A collection of Alien objects: a Swarm.
+	 */
+	void initialize(const std::uint8_t num_rows, const std::uint8_t num_columns) noexcept;
+
+	/**
+	 * @brief Update the swarm's direction of travel.
+	 * @param[in] new_direction The new direction of travel.
+	 */
+	void set_direction(Alien::Direction new_direction) noexcept;
+
+public:
+
+	/**
+	 * @brief Construct a Swarm object.
+	 * @param[in] num_swarm_rows The number of rows comprising the swarm
+	 * @param[in] num_swarm_columns The number of columns comprising the swarm
+	 */
+	Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept;
+
+	/**
+	 * @brief Collectively move the aliens within the swarm forward.
+	 */
+	void advance() noexcept;
+
+	/**
+	 * @brief Retrieve the species of an alien within the swarm.
+	 * @param[in] row The row of the alien.
+	 * @param[in] column The column of the alien.
+	 * @return The alien's species.
+	 */
+	Alien::Species get_alien_species(const std::uint8_t row, const std::uint8_t column) const noexcept;
+
+	/**
+	 * @brief Retrieve the position of an alien within the swarm.
+	 * @param[in] row The row of the alien.
+	 * @param[in] column The column of the alien.
+	 * @return The alien's position.
+	 */
+	Coordinate get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept;
+};
 
 /**
  * @brief Run the Space Invaders game.
@@ -140,7 +226,19 @@ int main() {
 
 namespace {
 
-Alien::Alien(const Species alien_species, const Coordinate alien_position) noexcept: species(alien_species), position(alien_position) {}
+Alien::Alien(const Species alien_species, const Coordinate alien_position, const Direction alien_direction) noexcept: species(alien_species), position(alien_position), direction(alien_direction) {}
+
+void Alien::advance() noexcept {
+	switch (direction) {
+		case Direction::Left:  position.x--; break;
+		case Direction::Right: position.x++; break;
+		case Direction::Down:  position.y++; break;
+	}
+}
+
+void Alien::set_direction(Direction alien_direction) noexcept {
+	direction = alien_direction;
+}
 
 Alien::Species Alien::get_species() const noexcept {
 	return species;
@@ -150,16 +248,19 @@ Coordinate Alien::get_position() const noexcept {
 	return position;
 }
 
-[[nodiscard]] Swarm initialize_swarm(const std::uint8_t num_rows, const std::uint8_t num_columns) {
-	assert(num_rows >= min_swarm_rows && num_rows <= max_swarm_rows);
-	assert(num_columns >= min_swarm_columns && num_columns <= max_swarm_columns);
-	Swarm swarm;
-	swarm.reserve(num_rows * num_columns);
-	const std::uint8_t section_base = num_rows / min_swarm_rows;
-	const std::uint8_t section_remainder = num_rows % min_swarm_rows;
+Swarm::Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns), direction(Alien::Direction::Right) {
+	initialize(num_rows, num_columns);
+}
+
+void Swarm::initialize(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept {
+	assert(num_swarm_rows >= min_swarm_rows && num_swarm_rows <= max_swarm_rows);
+	assert(num_swarm_columns >= min_swarm_columns && num_swarm_columns <= max_swarm_columns);
+	aliens.reserve(num_swarm_rows * num_swarm_columns);
+	const std::uint8_t section_base = num_swarm_rows / min_swarm_rows;
+	const std::uint8_t section_remainder = num_swarm_rows % min_swarm_rows;
 	std::uint8_t section = 0;
 	std::uint8_t section_rows_remaining = static_cast<std::uint8_t>(section_base + (section < section_remainder));
-	for (std::uint8_t row = 0u; row < num_rows; row++) {
+	for (std::uint8_t row = 0u; row < num_swarm_rows; row++) {
 		if (!section_rows_remaining) {
 			section++;
 			section_rows_remaining = static_cast<std::uint8_t>(section_base + (section < section_remainder));
@@ -173,48 +274,91 @@ Coordinate Alien::get_position() const noexcept {
 		} else {
 			species = Alien::Species::Octopus;
 		}
-		for (std::uint8_t col = 0u; col < num_columns; col++) {
+		for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
 			Coordinate position = {
 				.x = static_cast<std::uint8_t>(col + swarm_position_offset + alien_position_offset * col),
 				.y = static_cast<std::uint8_t>(row + swarm_position_offset + alien_position_offset * row)
 			};
-			swarm.emplace_back(species, position);
+			aliens.emplace_back(species, position, direction);
 		}
 	}
-	return swarm;
+}
+
+void Swarm::set_direction(Alien::Direction new_direction) noexcept {
+	direction = new_direction;
+	for (Alien& alien : aliens) {
+		alien.set_direction(new_direction);
+	}
+}
+
+void Swarm::advance() noexcept {
+	Coordinate topleft_position = aliens[0].get_position();
+	Coordinate bottomright_position = aliens[aliens.size() - 1].get_position();
+	if (bottomright_position.y == grid_height - 1) {
+		exit(1);
+	} else if (bottomright_position.x == grid_width - 1) {
+		if (direction == Alien::Direction::Right) {
+			set_direction(Alien::Direction::Down);
+		} else if (direction == Alien::Direction::Down) {
+			set_direction(Alien::Direction::Left);
+		}
+	} else if (topleft_position.x == 0) {
+		if (direction == Alien::Direction::Left) {
+			set_direction(Alien::Direction::Down);
+		} else if (direction == Alien::Direction::Down) {
+			set_direction(Alien::Direction::Right);
+		}
+	}
+	for (Alien& alien : aliens) {
+		alien.advance();
+	}
+}
+
+Alien::Species Swarm::get_alien_species(const std::uint8_t row, const std::uint8_t column) const noexcept {
+	assert(row < num_rows && column < num_columns);
+	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_species();
+}
+
+Coordinate Swarm::get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept {
+	assert(row < num_rows && column < num_columns);
+	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_position();
 }
 
 void space_invaders() {
 	// Initialize from file
 	const std::uint8_t num_alien_rows = 5u;
 	const std::uint8_t num_alien_columns = 10u;
-	Swarm swarm = initialize_swarm(num_alien_rows, num_alien_columns);
+	Swarm swarm(num_alien_rows, num_alien_columns);
 
 	// Game loop
+	while (true) {
 		// Check for input in a non-blocking manner
 
 		// Process data
+		swarm.advance();
 
 		// Render visuals
-		std::print("\x1b[H\x1b[2J");
-		for (std::uint8_t i = 0u; i < grid_height; i++) {
-			for (std::uint8_t j = 0u; j < grid_width; j++) {
-				std::print("#");
-			}
-			std::println();
+		std::print("\x1b[2J\x1b[H");
+		for (std::uint8_t i = 0u; i < grid_width; i++) {
+			std::print("\x1b[{};{}H#", grid_height + 1u, i + 1u);
 		}
-		for (const Alien& alien : swarm) {
-			Coordinate position = alien.get_position();
-			std::print("\x1b[{};{}H", position.y + 1u, position.x + 1u);
-			Alien::Species species = alien.get_species();
-			char alien_character;
-			switch (species) {
-				case Alien::Species::Octopus: alien_character = 'O'; break;
-				case Alien::Species::Crab:    alien_character = 'C'; break;
-				case Alien::Species::Squid:   alien_character = 'S'; break;
+		for (std::uint8_t i = 0u; i < num_alien_rows; i++) {
+			for (std::uint8_t j = 0u; j < num_alien_columns; j++) {
+				Coordinate alien_position = swarm.get_alien_position(i, j);
+				std::print("\x1b[{};{}H", alien_position.y + 1u, alien_position.x + 1u);
+				Alien::Species alien_species = swarm.get_alien_species(i, j);
+				char alien_character;
+				switch (alien_species) {
+					case Alien::Species::Octopus: alien_character = 'O'; break;
+					case Alien::Species::Crab:    alien_character = 'C'; break;
+					case Alien::Species::Squid:   alien_character = 'S'; break;
+				}
+				std::print("{}", alien_character);
 			}
-			std::print("{}", alien_character);
 		}
+		std::println();
+		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	}
 	// Output results to file
 
 	// Cleanup
