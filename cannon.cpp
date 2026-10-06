@@ -6,17 +6,28 @@
  */
 
 #include "cannon.hpp"
-#include "coordinate.hpp"
+#include "world.hpp"
 
-Cannon::Cannon(const Coordinate cannon_position) noexcept: position(cannon_position) {}
+namespace {
 
-void Cannon::move(const Direction direction) noexcept {
+/**
+ * @brief The base movement speed of the cannon in world units per second.
+ */
+constexpr float movement_speed = max_world_coordinate * 0.3f;
+
+} // anonymous namespace
+
+Cannon::Cannon(const Coordinate2D cannon_position) noexcept: position(cannon_position) {}
+
+void Cannon::move(const Direction direction, const float delta_time_seconds) noexcept {
+	const float velocity = movement_speed * delta_time_seconds;
+	// TODO: check world bounds here
 	switch (direction) {
-		case Direction::Left: position.x--; break;
-		case Direction::Right: position.x++; break;
+		case Direction::Left:  position.x -= velocity; break;
+		case Direction::Right: position.x += velocity; break;
 	}
 }
 
-Coordinate Cannon::get_position() const noexcept {
+Coordinate2D Cannon::get_position() const noexcept {
 	return position;
 }

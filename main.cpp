@@ -5,14 +5,14 @@
  * @date Fall 2026
  */
 
+#include <algorithm> //std::clamp
 #include <print>
 #include <cstdint>
-#include <thread>
 #include <chrono>
 #include "alien.hpp"
 #include "swarm.hpp"
 #include "cannon.hpp"
-#include "coordinate.hpp"
+#include "world.hpp"
 
 namespace {
 
@@ -45,32 +45,48 @@ void space_invaders() {
 	const std::uint8_t num_alien_rows = 5u;
 	const std::uint8_t num_alien_columns = 10u;
 	Swarm swarm(num_alien_rows, num_alien_columns);
-	Cannon cannon({.x = grid_width / 2u, .y = grid_height - 2u});
+	Cannon cannon({.x = max_world_coordinate / 2.0f, .y = max_world_coordinate * 0.8f});
 	Cannon::Direction cannon_direction = Cannon::Direction::Left;
 
 	// Game loop
+	using time_point = std::chrono::time_point<std::chrono::steady_clock>;
+	time_point last_frame = std::chrono::steady_clock::now();
 	while (true) {
+		// Time calculation
+		time_point current_frame = std::chrono::steady_clock::now();
+		float delta_time_seconds = (std::chrono::duration<float>(current_frame - last_frame)).count();
+		last_frame = current_frame;
+
 		// Check for input in a non-blocking manner
 
 		// Process data
-		swarm.advance();
-		cannon.move(cannon_direction);
-		Coordinate cannon_position = cannon.get_position();
-		if (cannon_position.x <= 0u) {
+		swarm.advance(delta_time_seconds);
+		cannon.move(cannon_direction, delta_time_seconds);
+		Coordinate2D cannon_position = cannon.get_position();
+		if (cannon_position.x <= min_world_coordinate) {
 			cannon_direction = Cannon::Direction::Right;
-		} else if (cannon_position.x >= grid_width - 1u) {
+		} else if (cannon_position.x >= max_world_coordinate) {
 			cannon_direction = Cannon::Direction::Left;
 		}
 
 		// Render visuals
 		std::print("\x1b[2J\x1b[H");
 		for (std::uint8_t i = 0u; i < grid_width; i++) {
-			std::print("\x1b[{};{}H#", grid_height + 1u, i + 1u);
+			std::print("\x1b[{};{}H#", grid_height + 2u, i + 1u);
 		}
 		for (std::uint8_t i = 0u; i < num_alien_rows; i++) {
 			for (std::uint8_t j = 0u; j < num_alien_columns; j++) {
-				Coordinate alien_position = swarm.get_alien_position(i, j);
-				std::print("\x1b[{};{}H", alien_position.y + 1u, alien_position.x + 1u);
+				Coordinate2D alien_position = swarm.get_alien_position(i, j);
+
+				// Convert world space to screen space for the alien
+				float norm_x = (alien_position.x - min_world_coordinate) / (max_world_coordinate - min_world_coordinate);
+				float norm_y = (alien_position.y - min_world_coordinate) / (max_world_coordinate - min_world_coordinate);
+				norm_x = std::clamp(norm_x, 0.0f, 1.0f);
+				norm_y = std::clamp(norm_y, 0.0f, 1.0f);
+				std::uint8_t pos_x = static_cast<std::uint8_t>(norm_x * static_cast<float>(grid_width));
+				std::uint8_t pos_y = static_cast<std::uint8_t>(norm_y * static_cast<float>(grid_height));
+
+				std::print("\x1b[{};{}H", pos_y + 1u, pos_x + 1u);
 				Alien::Species alien_species = swarm.get_alien_species(i, j);
 				char alien_character;
 				switch (alien_species) {
@@ -81,8 +97,16 @@ void space_invaders() {
 				std::print("{}", alien_character);
 			}
 		}
-		std::println("\x1b[{};{}HP", cannon_position.y + 1u, cannon_position.x + 1u);
-		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+		// Convert world space to screen space for the cannon
+		float norm_x = (cannon_position.x - min_world_coordinate) / (max_world_coordinate - min_world_coordinate);
+		float norm_y = (cannon_position.y - min_world_coordinate) / (max_world_coordinate - min_world_coordinate);
+		norm_x = std::clamp(norm_x, 0.0f, 1.0f);
+		norm_y = std::clamp(norm_y, 0.0f, 1.0f);
+		std::uint8_t pos_x = static_cast<std::uint8_t>(norm_x * static_cast<float>(grid_width));
+		std::uint8_t pos_y = static_cast<std::uint8_t>(norm_y * static_cast<float>(grid_height));
+
+		std::println("\x1b[{};{}HP", pos_y + 1u, pos_x + 1u);
 	}
 	// Output results to file
 

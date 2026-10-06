@@ -10,7 +10,7 @@
 #define ALIEN_HPP
 
 #include <cstdint>
-#include "coordinate.hpp"
+#include "world.hpp"
 
 /**
  * @brief An alien invader.
@@ -49,12 +49,7 @@ private:
 	/**
 	 * @brief The position of the alien.
 	 */
-	Coordinate position;
-
-	/**
-	 * @brief The direction of travel for the alien.
-	 */
-	Direction direction;
+	Coordinate2D position;
 
 public:
 
@@ -62,20 +57,15 @@ public:
 	 * @brief Construct an Alien object.
 	 * @param[in] alien_species The type/species of the alien.
 	 * @param[in] alien_position The alien's starting position.
-	 * @param[in] alien_direction The alient's starting direction of movement.
 	 */
-	Alien(const Species alien_species, const Coordinate alien_position, const Direction alien_direction) noexcept;
+	Alien(const Species alien_species, const Coordinate2D alien_position) noexcept;
 
 	/**
-	 * @brief Move the alien forward.
+	 * @brief Move the alien in the provided direction.
+	 * @param[in] direction The direction in which to move the alien.
+	 * @param[in] delta_time_seconds The seconds that it takes to advance.
 	 */
-	void advance() noexcept;
-
-	/**
-	 * @brief Update the alien's direction of travel.
-	 * @param[in] alien_direction The new direction of travel.
-	 */
-	void set_direction(Direction alien_direction) noexcept;
+	void move(const Direction direction, const float delta_time_seconds) noexcept;
 
 	/**
 	 * @brief Retrieve the species of the alien.
@@ -85,7 +75,7 @@ public:
 	/**
 	 * @brief Retrieve the current position of the alien.
 	 */
-	Coordinate get_position() const noexcept;
+	Coordinate2D get_position() const noexcept;
 };
 
 #endif // ALIEN_HPP

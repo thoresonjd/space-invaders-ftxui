@@ -10,7 +10,7 @@
 #define CANNON_HPP
 
 #include <cstdint>
-#include "coordinate.hpp"
+#include "world.hpp"
 
 /**
  * @brief The cannon controlled by the player.
@@ -31,7 +31,7 @@ private:
 	/**
 	 * @brief The cannon's position within the game grid.
 	 */
-	Coordinate position;
+	Coordinate2D position;
 
 public:
 
@@ -39,19 +39,20 @@ public:
 	 * @brief Construct a Cannon object.
 	 * @param[in] cannon_position The starting position of the cannon.
 	 */
-	explicit Cannon(const Coordinate cannon_position) noexcept;
+	explicit Cannon(const Coordinate2D cannon_position) noexcept;
 
 	/**
 	 * @brief Move the cannon in the provided direction.
 	 * @param[in] direction The direction in which to move the cannon.
+	 * @param[in] delta_time_seconds The seconds that it takes to move.
 	 */
-	void move(const Direction direction) noexcept;
+	void move(const Direction direction, const float delta_time_seconds) noexcept;
 
 	/**
 	 * @brief Retrieve the cannon's current position.
 	 * @return The cannon's position.
 	 */
-	Coordinate get_position() const noexcept;
+	Coordinate2D get_position() const noexcept;
 };
 
 #endif // CANNON_HPP

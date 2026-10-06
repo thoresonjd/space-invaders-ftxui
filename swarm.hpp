@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <vector>
 #include "alien.hpp"
-#include "coordinate.hpp"
+#include "world.hpp"
 
 /**
  * @brief A collective swarm of invading aliens.
@@ -45,17 +45,18 @@ private:
 	 *
 	 * Each alien in the swarm occupies a cell in a grid of rows and columns.
 	 *
+	 * A swarm is comprised of sections, and the number of sections is equal to
+	 * the number of alien types in the swarm. Each section contains one or more
+	 * rows and is comprised of a single alien type.
+	 *
+	 * Aliens within the swarm are separated by an offset, which is determined
+	 * dyncamically based on the size of the swarm relative to world space.
+	 *
 	 * @param[in] num_swarm_rows The number of rows comprising the swarm.
 	 * @param[in] num_swarm_columns The number of columns comprising the swarm.
 	 * @return A collection of Alien objects: a Swarm.
 	 */
 	void initialize(const std::uint8_t num_rows, const std::uint8_t num_columns) noexcept;
-
-	/**
-	 * @brief Update the swarm's direction of travel.
-	 * @param[in] new_direction The new direction of travel.
-	 */
-	void set_direction(Alien::Direction new_direction) noexcept;
 
 public:
 
@@ -68,8 +69,9 @@ public:
 
 	/**
 	 * @brief Collectively move the aliens within the swarm forward.
+	 * @param[in] delta_time_seconds The seconds that it takes to advance.
 	 */
-	void advance() noexcept;
+	void advance(const float delta_time_seconds) noexcept;
 
 	/**
 	 * @brief Retrieve the species of an alien within the swarm.
@@ -85,7 +87,7 @@ public:
 	 * @param[in] column The column of the alien.
 	 * @return The alien's position.
 	 */
-	Coordinate get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept;
+	Coordinate2D get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept;
 };
 
 #endif // SWARM_HPP

@@ -11,20 +11,10 @@
 #include <vector>
 #include "swarm.hpp"
 #include "alien.hpp"
-#include "coordinate.hpp"
+#include "world.hpp"
 
 namespace {
 // TODO: remove unnecessary data from this file
-/**
- * @brief The width of the game grid.
- */
-constexpr std::uint8_t grid_width = 60u;
-
-/**
- * @brief The height of the game grid.
- */
-constexpr std::uint8_t grid_height = 20u;
-
 /**
  * @brief The minimum number of rows in the alien swarm.
  */
@@ -33,7 +23,7 @@ constexpr std::uint8_t min_swarm_rows = 3u;
 /**
  * @brief The maximum number of rows in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_rows = grid_height / 4u;
+constexpr std::uint8_t max_swarm_rows = max_world_coordinate / 4u;
 
 /**
  * @brief The minimum number of columns in the alien swarm.
@@ -43,17 +33,29 @@ constexpr std::uint8_t min_swarm_columns = 1u;
 /**
  * @brief The maximum number of columns in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_columns = grid_width / 4u;
+constexpr std::uint8_t max_swarm_columns = max_world_coordinate / 4u;
 
 /**
- * @brief The starting positional offset of the alien swarm.
+ * @brief The total width of the world the swarm occupies.
+ *
+ * Used to offset the aliens within the swarm along the x-axis.
+ * Measured from 0.0 to 1.0 (percentage).
  */
-constexpr std::uint8_t swarm_position_offset = 1u;
+constexpr float swarm_world_occupancy_x = 0.6f;
 
 /**
- * @brief The positional offset of aliens within the swarm.
+ * @brief The total height of the world the swarm occupies.
+ *
+ * Used to offset the aliens within the swarm along the y-axis.
+ * Measured from 0.0 to 1.0 (percentage).
  */
-constexpr std::uint8_t alien_position_offset = 1u;
+constexpr float swarm_world_occupancy_y = 0.4f;
+
+/**
+ * @brief The offset/margin of the swarm within world space.
+ */
+constexpr float swarm_world_offset = 0.1f;
+
 } // anonymous namespace
 
 Swarm::Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns), direction(Alien::Direction::Right) {
@@ -64,10 +66,19 @@ void Swarm::initialize(const std::uint8_t num_swarm_rows, const std::uint8_t num
 	assert(num_swarm_rows >= min_swarm_rows && num_swarm_rows <= max_swarm_rows);
 	assert(num_swarm_columns >= min_swarm_columns && num_swarm_columns <= max_swarm_columns);
 	aliens.reserve(num_swarm_rows * num_swarm_columns);
+
+	// Calculate sections
 	const std::uint8_t section_base = num_swarm_rows / min_swarm_rows;
 	const std::uint8_t section_remainder = num_swarm_rows % min_swarm_rows;
-	std::uint8_t section = 0;
+	std::uint8_t section = 0u;
 	std::uint8_t section_rows_remaining = static_cast<std::uint8_t>(section_base + (section < section_remainder));
+
+	// Calculate alien offsets
+	float world_range = max_world_coordinate - min_world_coordinate;
+	float offset_x = (world_range * swarm_world_occupancy_x) / static_cast<float>(num_swarm_columns - 1u);
+	float offset_y = (world_range * swarm_world_occupancy_y) / static_cast<float>(num_swarm_rows - 1u);
+	float start = min_world_coordinate + (world_range * swarm_world_offset);
+
 	for (std::uint8_t row = 0u; row < num_swarm_rows; row++) {
 		if (!section_rows_remaining) {
 			section++;
@@ -83,42 +94,33 @@ void Swarm::initialize(const std::uint8_t num_swarm_rows, const std::uint8_t num
 			species = Alien::Species::Octopus;
 		}
 		for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
-			Coordinate position = {
-				.x = static_cast<std::uint8_t>(col + swarm_position_offset + alien_position_offset * col),
-				.y = static_cast<std::uint8_t>(row + swarm_position_offset + alien_position_offset * row)
+			Coordinate2D position = {
+				.x = start + static_cast<float>(col) * offset_x,
+				.y = start + static_cast<float>(row) * offset_y
 			};
-			aliens.emplace_back(species, position, direction);
+			aliens.emplace_back(species, position);
 		}
 	}
 }
 
-void Swarm::set_direction(Alien::Direction new_direction) noexcept {
-	direction = new_direction;
-	for (Alien& alien : aliens) {
-		alien.set_direction(new_direction);
-	}
-}
-
-void Swarm::advance() noexcept {
-	Coordinate topleft_position = aliens[0].get_position();
-	Coordinate bottomright_position = aliens[aliens.size() - 1].get_position();
-	if (bottomright_position.y == grid_height - 1) {
+void Swarm::advance(const float delta_time_seconds) noexcept {
+	Coordinate2D topleft_position = aliens[0].get_position();
+	Coordinate2D bottomright_position = aliens[aliens.size() - 1u].get_position();
+	if (bottomright_position.y >= max_world_coordinate) {
 		exit(1);
-	} else if (bottomright_position.x == grid_width - 1) {
-		if (direction == Alien::Direction::Right) {
-			set_direction(Alien::Direction::Down);
-		} else if (direction == Alien::Direction::Down) {
-			set_direction(Alien::Direction::Left);
+	} else if (direction == Alien::Direction::Right && bottomright_position.x >= max_world_coordinate) {
+		for (Alien& alien : aliens) {
+			alien.move(Alien::Direction::Down, delta_time_seconds);
 		}
-	} else if (topleft_position.x == 0) {
-		if (direction == Alien::Direction::Left) {
-			set_direction(Alien::Direction::Down);
-		} else if (direction == Alien::Direction::Down) {
-			set_direction(Alien::Direction::Right);
+		direction = Alien::Direction::Left;
+	} else if (direction == Alien::Direction::Left && topleft_position.x <= min_world_coordinate) {
+		for (Alien& alien : aliens) {
+			alien.move(Alien::Direction::Down, delta_time_seconds);
 		}
+		direction = Alien::Direction::Right;
 	}
 	for (Alien& alien : aliens) {
-		alien.advance();
+		alien.move(direction, delta_time_seconds);
 	}
 }
 
@@ -127,7 +129,7 @@ Alien::Species Swarm::get_alien_species(const std::uint8_t row, const std::uint8
 	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_species();
 }
 
-Coordinate Swarm::get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept {
+Coordinate2D Swarm::get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept {
 	assert(row < num_rows && column < num_columns);
 	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_position();
 }
