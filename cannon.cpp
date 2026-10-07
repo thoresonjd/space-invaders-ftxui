@@ -6,7 +6,8 @@
  */
 
 #include "cannon.hpp"
-#include "world.hpp"
+#include "direction.hpp"
+#include "coordinate.hpp"
 
 namespace {
 
@@ -17,7 +18,7 @@ constexpr float movement_speed = max_world_coordinate * 0.3f;
 
 } // anonymous namespace
 
-Cannon::Cannon(const Coordinate2D cannon_position) noexcept: position(cannon_position) {}
+Cannon::Cannon(const WorldCoordinate cannon_position) noexcept: position(cannon_position) {}
 
 void Cannon::move(const Direction direction, const float delta_time_seconds) noexcept {
 	const float velocity = movement_speed * delta_time_seconds;
@@ -28,6 +29,6 @@ void Cannon::move(const Direction direction, const float delta_time_seconds) noe
 	}
 }
 
-Coordinate2D Cannon::get_position() const noexcept {
+WorldCoordinate Cannon::get_position() const noexcept {
 	return position;
 }

@@ -11,10 +11,11 @@
 #include <vector>
 #include "swarm.hpp"
 #include "alien.hpp"
-#include "world.hpp"
+#include "direction.hpp"
+#include "coordinate.hpp"
 
 namespace {
-// TODO: remove unnecessary data from this file
+
 /**
  * @brief The minimum number of rows in the alien swarm.
  */
@@ -58,7 +59,7 @@ constexpr float swarm_world_offset = 0.1f;
 
 } // anonymous namespace
 
-Swarm::Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns), direction(Alien::Direction::Right) {
+Swarm::Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns) {
 	initialize(num_rows, num_columns);
 }
 
@@ -94,7 +95,7 @@ void Swarm::initialize(const std::uint8_t num_swarm_rows, const std::uint8_t num
 			species = Alien::Species::Octopus;
 		}
 		for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
-			Coordinate2D position = {
+			WorldCoordinate position = {
 				.x = start + static_cast<float>(col) * offset_x,
 				.y = start + static_cast<float>(row) * offset_y
 			};
@@ -103,25 +104,24 @@ void Swarm::initialize(const std::uint8_t num_swarm_rows, const std::uint8_t num
 	}
 }
 
-void Swarm::advance(const float delta_time_seconds) noexcept {
-	Coordinate2D topleft_position = aliens[0].get_position();
-	Coordinate2D bottomright_position = aliens[aliens.size() - 1u].get_position();
-	if (bottomright_position.y >= max_world_coordinate) {
-		exit(1);
-	} else if (direction == Alien::Direction::Right && bottomright_position.x >= max_world_coordinate) {
-		for (Alien& alien : aliens) {
-			alien.move(Alien::Direction::Down, delta_time_seconds);
-		}
-		direction = Alien::Direction::Left;
-	} else if (direction == Alien::Direction::Left && topleft_position.x <= min_world_coordinate) {
-		for (Alien& alien : aliens) {
-			alien.move(Alien::Direction::Down, delta_time_seconds);
-		}
-		direction = Alien::Direction::Right;
-	}
+void Swarm::move(const Direction direction, const float delta_time_seconds) noexcept {
 	for (Alien& alien : aliens) {
 		alien.move(direction, delta_time_seconds);
 	}
+}
+
+void Swarm::descend() noexcept {
+	for (Alien& alien : aliens) {
+		alien.descend();
+	}
+}
+
+std::uint8_t Swarm::get_rows() const noexcept {
+	return num_rows;
+}
+
+std::uint8_t Swarm::get_columns() const noexcept {
+	return num_columns;
 }
 
 Alien::Species Swarm::get_alien_species(const std::uint8_t row, const std::uint8_t column) const noexcept {
@@ -129,7 +129,17 @@ Alien::Species Swarm::get_alien_species(const std::uint8_t row, const std::uint8
 	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_species();
 }
 
-Coordinate2D Swarm::get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept {
+WorldCoordinate Swarm::get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept {
 	assert(row < num_rows && column < num_columns);
 	return aliens[static_cast<std::size_t>(row + column * num_rows)].get_position();
+}
+
+WorldCoordinate Swarm::get_topleft_position() const noexcept {
+	assert(aliens.size());
+	return aliens[0].get_position();
+}
+
+WorldCoordinate Swarm::get_bottomright_position() const noexcept {
+	assert(aliens.size() && num_rows && num_columns);
+	return aliens[num_rows * num_columns - 1u].get_position();
 }

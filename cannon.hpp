@@ -10,28 +10,19 @@
 #define CANNON_HPP
 
 #include <cstdint>
-#include "world.hpp"
+#include "direction.hpp"
+#include "coordinate.hpp"
 
 /**
  * @brief The cannon controlled by the player.
  */
 class Cannon {
-public:
-
-	/**
-	 * @brief Enumeration of all directions in which the cannon can move.
-	 */
-	enum class Direction : std::uint8_t {
-		Left  = 0u,
-		Right = 1u
-	};
-
 private:
 
 	/**
 	 * @brief The cannon's position within the game grid.
 	 */
-	Coordinate2D position;
+	WorldCoordinate position;
 
 public:
 
@@ -39,7 +30,7 @@ public:
 	 * @brief Construct a Cannon object.
 	 * @param[in] cannon_position The starting position of the cannon.
 	 */
-	explicit Cannon(const Coordinate2D cannon_position) noexcept;
+	explicit Cannon(const WorldCoordinate cannon_position) noexcept;
 
 	/**
 	 * @brief Move the cannon in the provided direction.
@@ -52,7 +43,7 @@ public:
 	 * @brief Retrieve the cannon's current position.
 	 * @return The cannon's position.
 	 */
-	Coordinate2D get_position() const noexcept;
+	WorldCoordinate get_position() const noexcept;
 };
 
 #endif // CANNON_HPP

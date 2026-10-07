@@ -7,11 +7,13 @@ CXX_FLAGS = -std=c++23 -Wall -Werror -Wextra -Wpedantic -Wshadow -Wconversion -W
 CXX_EXT = cpp
 OBJ_EXT = o
 PROGRAM = main
-ALIEN = alien
-SWARM = swarm
-CANNON = cannon
+OBJECTS = \
+	alien.$(OBJ_EXT) \
+	swarm.$(OBJ_EXT) \
+	cannon.$(OBJ_EXT) \
+	coordinate.$(OBJ_EXT)
 
-$(PROGRAM) : $(PROGRAM).$(CXX_EXT) $(ALIEN).$(OBJ_EXT) $(SWARM).$(OBJ_EXT) $(CANNON).$(OBJ_EXT)
+$(PROGRAM): $(PROGRAM).$(CXX_EXT) $(OBJECTS)
 	$(CXX) $(CXX_FLAGS) $^ -o $@
 
 %.$(OBJ_EXT): %.$(CXX_EXT)

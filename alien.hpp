@@ -10,7 +10,8 @@
 #define ALIEN_HPP
 
 #include <cstdint>
-#include "world.hpp"
+#include "direction.hpp"
+#include "coordinate.hpp"
 
 /**
  * @brief An alien invader.
@@ -30,15 +31,6 @@ public:
 		Octopus = 30u
 	};
 
-	/**
-	 * @brief Enumeration of all directions in which an alien can travel.
-	 */
-	enum class Direction : std::uint8_t {
-		Left  = 0u,
-		Right = 1u,
-		Down  = 2u
-	};
-
 private:
 
 	/**
@@ -49,7 +41,7 @@ private:
 	/**
 	 * @brief The position of the alien.
 	 */
-	Coordinate2D position;
+	WorldCoordinate position;
 
 public:
 
@@ -58,14 +50,19 @@ public:
 	 * @param[in] alien_species The type/species of the alien.
 	 * @param[in] alien_position The alien's starting position.
 	 */
-	Alien(const Species alien_species, const Coordinate2D alien_position) noexcept;
+	Alien(const Species alien_species, const WorldCoordinate alien_position) noexcept;
 
 	/**
 	 * @brief Move the alien in the provided direction.
 	 * @param[in] direction The direction in which to move the alien.
-	 * @param[in] delta_time_seconds The seconds that it takes to advance.
+	 * @param[in] delta_time_seconds The seconds that it takes to move.
 	 */
 	void move(const Direction direction, const float delta_time_seconds) noexcept;
+
+	/**
+	 * @brief Descend the alien downward.
+	 */
+	void descend() noexcept;
 
 	/**
 	 * @brief Retrieve the species of the alien.
@@ -75,7 +72,7 @@ public:
 	/**
 	 * @brief Retrieve the current position of the alien.
 	 */
-	Coordinate2D get_position() const noexcept;
+	WorldCoordinate get_position() const noexcept;
 };
 
 #endif // ALIEN_HPP

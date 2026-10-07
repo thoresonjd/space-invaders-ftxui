@@ -12,7 +12,8 @@
 #include <cstdint>
 #include <vector>
 #include "alien.hpp"
-#include "world.hpp"
+#include "direction.hpp"
+#include "coordinate.hpp"
 
 /**
  * @brief A collective swarm of invading aliens.
@@ -34,11 +35,6 @@ private:
 	 * @brief The number of columns comprising the swarm.
 	 */
 	std::uint8_t num_columns;
-
-	/**
-	 * @brief The direction the swarm is travelling in.
-	 */
-	Alien::Direction direction;
 
 	/**
 	 * @brief Create a swarm of alien invaders.
@@ -68,10 +64,28 @@ public:
 	Swarm(const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns) noexcept;
 
 	/**
-	 * @brief Collectively move the aliens within the swarm forward.
-	 * @param[in] delta_time_seconds The seconds that it takes to advance.
+	 * @brief Collectively move the aliens within the swarm in the provided direction.
+	 * @param[in] direction The direction in which to move the swarm.
+	 * @param[in] delta_time_seconds The seconds that it takes to move.
 	 */
-	void advance(const float delta_time_seconds) noexcept;
+	void move(const Direction direction, const float delta_time_seconds) noexcept;
+
+	/**
+	 * @brief Descend the swarm downward.
+	 */
+	void descend() noexcept;
+
+	/**
+	 * @brief Retrieve the number of rows within the swarm.
+	 * @return The number of rows.
+	 */
+	std::uint8_t get_rows() const noexcept;
+
+	/**
+	 * @brief Retrieve the number of columns within the swarm.
+	 * @return The number of columns.
+	 */
+	std::uint8_t get_columns() const noexcept;
 
 	/**
 	 * @brief Retrieve the species of an alien within the swarm.
@@ -87,7 +101,19 @@ public:
 	 * @param[in] column The column of the alien.
 	 * @return The alien's position.
 	 */
-	Coordinate2D get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept;
+	WorldCoordinate get_alien_position(const std::uint8_t row, const std::uint8_t column) const noexcept;
+
+	/**
+	 * @brief Retrieve the position of the swarm's top-left-most alien.
+	 * @return The world space coordinate of the top left alien.
+	 */
+	WorldCoordinate get_topleft_position() const noexcept;
+
+	/**
+	 * @brief Retrieve the position of the swarm's bottom-right-most alien.
+	 * @return The world space coordinate of the bottom right alien.
+	 */
+	WorldCoordinate get_bottomright_position() const noexcept;
 };
 
 #endif // SWARM_HPP
