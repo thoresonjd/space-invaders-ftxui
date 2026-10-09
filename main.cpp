@@ -5,15 +5,23 @@
  * @date Fall 2026
  */
 
-#include <print>
-#include <cassert>
-#include <cstdint>
-#include <chrono>
 #include "alien.hpp"
 #include "swarm.hpp"
 #include "cannon.hpp"
 #include "direction.hpp"
 #include "coordinate.hpp"
+#include "terminal.hpp"
+#include <print>
+#include <cassert>
+#include <cctype>
+#include <cstdint>
+#include <chrono>
+
+// For nonblocking input
+#ifdef __linux__
+#include <poll.h>
+#include <unistd.h>
+#endif
 
 namespace {
 
@@ -34,6 +42,23 @@ constexpr WorldCoordinate cannon_starting_position = {
 	.x = max_world_coordinate * 0.5f, // horizontally at the middle
 	.y = max_world_coordinate * 0.95f // vertically 5% up from the bottom
 };
+
+/**
+ * @brief Enumeration of all possible commands that can be given by the player
+ *        via keyboard input.
+ */
+enum class Command {
+	None,
+	Quit,
+	MoveLeft,
+	MoveRight
+};
+
+/**
+ * @brief Read keyboard input.
+ * @return A command given py the player's keyboard input.
+ */
+Command read_keyboard_input() noexcept;
 
 /**
  * @brief Adjust the position of the alien swarm.
@@ -57,13 +82,6 @@ void move_cannon(Cannon& cannon, const Direction& direction, const float& delta_
  * @param[in,out] direction The swarm's direction of travel.
  */
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept;
-
-/**
- * @brief Change the cannon's direction of travel.
- * @param[in] cannon The cannon.
- * @param[in,out] direction The cannon's direction of travel.
- */
-void update_cannon_direction(const Cannon& cannon, Direction& direction) noexcept;
 
 /**
  * @brief Clear the terminal window.
@@ -101,6 +119,26 @@ int main() {
 
 namespace {
 
+Command read_keyboard_input() noexcept {
+#ifdef __linux__
+	pollfd fds;
+	fds.fd = STDIN_FILENO;
+	fds.events = POLLIN;
+	if (poll(&fds, 1, 0) > 0) {
+		char c;
+		if (read(STDIN_FILENO, &c, 1) > -1) {
+			switch (static_cast<char>(std::toupper(c))) {
+				case 'Q': return Command::Quit;
+				case 'A': return Command::MoveLeft;
+				case 'D': return Command::MoveRight;
+				default:  return Command::None;
+			}
+		}
+	}
+	return Command::None;
+#endif
+}
+
 void move_swarm(Swarm& swarm, const Direction& direction, const float& delta_time_seconds) noexcept {
 	WorldCoordinate topleft_position = swarm.get_topleft_position();
 	WorldCoordinate bottomright_position = swarm.get_bottomright_position();
@@ -129,22 +167,23 @@ void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
 	}
 }
 
-void update_cannon_direction(const Cannon& cannon, Direction& direction) noexcept {
-	WorldCoordinate cannon_position = cannon.get_position();
-	if (cannon_position.x <= min_world_coordinate) {
-		direction = Direction::Right;
-	} else if (cannon_position.x >= max_world_coordinate) {
-		direction = Direction::Left;
-	}
-}
-
-bool check_swarm_reached_bottom(const Swarm& swarm) noexcept {
+bool has_swarm_reached_bottom(const Swarm& swarm) noexcept {
 	WorldCoordinate bottomright_position = swarm.get_bottomright_position();
 	return bottomright_position.y >= max_world_coordinate;
 }
 
 void clear_screen() {
 	std::print("\x1b[2J\x1b[H");
+}
+
+char alien_species_to_character(const Alien::Species species) noexcept {
+	char alien_character;
+	switch (species) {
+		case Alien::Species::Octopus: alien_character = 'O'; break;
+		case Alien::Species::Crab:    alien_character = 'C'; break;
+		case Alien::Species::Squid:   alien_character = 'S'; break;
+	}
+	return alien_character;
 }
 
 void render_swarm(const Swarm& swarm) {
@@ -155,12 +194,7 @@ void render_swarm(const Swarm& swarm) {
 			WorldCoordinate alien_world = swarm.get_alien_position(row, col);
 			ScreenCoordinate alien_screen = world_to_screen(alien_world, screen_width, screen_height);
 			Alien::Species alien_species = swarm.get_alien_species(row, col);
-			char alien_character;
-			switch (alien_species) {
-				case Alien::Species::Octopus: alien_character = 'O'; break;
-				case Alien::Species::Crab:    alien_character = 'C'; break;
-				case Alien::Species::Squid:   alien_character = 'S'; break;
-			}
+			char alien_character = alien_species_to_character(alien_species);
 			std::print("\x1b[{};{}H{}", alien_screen.y + 1u, alien_screen.x + 1u, alien_character);
 		}
 	}
@@ -184,32 +218,45 @@ void render_border() {
 }
 
 void space_invaders() {
+#ifdef __linux__
+	// Configure terminal for nonblocking input
+	Terminal terminal;
+#endif
+
 	// Initialize from file
 	constexpr std::uint8_t num_alien_rows = 5u;
 	constexpr std::uint8_t num_alien_columns = 10u;
 	Swarm swarm(num_alien_rows, num_alien_columns);
 	Direction swarm_direction = Direction::Right;
 	Cannon cannon(cannon_starting_position);
-	Direction cannon_direction = Direction::Left;
 
 	// Game loop
 	using time_point = std::chrono::time_point<std::chrono::steady_clock>;
 	time_point last_frame = std::chrono::steady_clock::now();
-	bool has_swarm_reached_bottom = false;
-	while (!has_swarm_reached_bottom) {
+	bool is_game_over = false;
+	while (!is_game_over) {
 		// Time calculation
 		time_point current_frame = std::chrono::steady_clock::now();
 		float delta_time_seconds = (std::chrono::duration<float>(current_frame - last_frame)).count();
 		last_frame = current_frame;
 
 		// Check for input in a non-blocking manner
+		Command command = read_keyboard_input();
+		if (command == Command::Quit) {
+			is_game_over = true;
+		}
 
 		// Process data
 		move_swarm(swarm, swarm_direction, delta_time_seconds);
-		move_cannon(cannon, cannon_direction, delta_time_seconds);
+		if (command == Command::MoveLeft) {
+			move_cannon(cannon, Direction::Left, delta_time_seconds);
+		} else if (command == Command::MoveRight) {
+			move_cannon(cannon, Direction::Right, delta_time_seconds);
+		}
 		update_swarm_direction(swarm, swarm_direction);
-		update_cannon_direction(cannon, cannon_direction);
-		has_swarm_reached_bottom = check_swarm_reached_bottom(swarm);
+		if (!is_game_over && has_swarm_reached_bottom(swarm)) {
+			is_game_over = true;
+		}
 
 		// Render visuals
 		clear_screen();

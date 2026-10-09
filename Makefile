@@ -11,7 +11,8 @@ OBJECTS = \
 	alien.$(OBJ_EXT) \
 	swarm.$(OBJ_EXT) \
 	cannon.$(OBJ_EXT) \
-	coordinate.$(OBJ_EXT)
+	coordinate.$(OBJ_EXT) \
+	terminal.$(OBJ_EXT)
 
 $(PROGRAM): $(PROGRAM).$(CXX_EXT) $(OBJECTS)
 	$(CXX) $(CXX_FLAGS) $^ -o $@
