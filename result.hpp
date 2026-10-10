@@ -16,6 +16,6 @@
  * @param[in] path The output file path.
  * @param[in] elapsed_time_seconds The number of seconds the game ran for.
  */
-void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds);
+void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds, const std::uint32_t player_score);
 
 #endif // RESULT_HPP

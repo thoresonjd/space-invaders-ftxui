@@ -22,6 +22,11 @@ private:
 	 */
 	std::uint8_t lives;
 
+	/**
+	 * @brief The player's score.
+	 */
+	std::uint32_t score = 0u;
+
 public:
 
 	/**
@@ -29,6 +34,18 @@ public:
 	 * @param[in] starting_lives The number of lives the player starts with.
 	 */
 	explicit Player(const std::uint8_t starting_lives) noexcept;
+
+	/**
+	 * @brief Update the player score by adding a provided value.
+	 * @param[in] score_addend The number to add to the player's score.
+	 */
+	void update_score(const std::uint8_t score_addend) noexcept;
+
+	/**
+	 * @brief Retrieve the player's current score.
+	 * @return The player's score.
+	 */
+	std::uint32_t get_score() const noexcept;
 
 	/**
 	 * @brief Retrieve the player's number of remaining lives.

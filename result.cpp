@@ -9,6 +9,7 @@
 #include <fstream>
 #include <filesystem>
 #include <chrono>
+#include <cstdint>
 
 namespace {
 
@@ -33,13 +34,18 @@ constexpr std::string elapsed_time_label = "Time Elapsed";
 constexpr std::string time_units_label = "seconds";
 
 /**
+ * @brief The label for the output player score.
+ */
+constexpr std::string player_score_label = "Score";
+
+/**
  * @brief Retrieve the current date.
  */
 std::chrono::year_month_day get_date();
 
 } // anonymous namespace
 
-void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds) {
+void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds, const std::uint32_t player_score) {
 	std::ofstream file(path);
 	if (!file) {
 		std::runtime_error("Failed to open result file: " + path.string());
@@ -47,6 +53,7 @@ void write_results_to_file(const std::filesystem::path& path, const float elapse
 	file.write(output_header.data(), static_cast<std::streamsize>(output_header.size()));
 	file << '\n' << date_label << ": " << get_date();
 	file << '\n' << elapsed_time_label << ": " << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
+	file << '\n' << player_score_label << ": " << player_score;
 }
 
 namespace {
