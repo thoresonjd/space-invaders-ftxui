@@ -276,9 +276,10 @@ void space_invaders() {
 	}
 
 	// Output results to file
-	player.update_score(100u); // TEMP: artificially inflate player's score
+	player.update_score(100u);      // TEMP: artificially inflate player's score
+	player.update_rounds_cleared(); // TEMP: artificially inflate player's cleared rounds
 	const std::filesystem::path output_file("results.txt");
-	write_results_to_file(output_file, elapsed_time_seconds, player.get_score());
+	write_results_to_file(output_file, elapsed_time_seconds, player.get_score(), player.get_rounds_cleared());
 }
 
 } // anonymous namespace

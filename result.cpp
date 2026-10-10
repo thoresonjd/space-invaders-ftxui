@@ -39,13 +39,18 @@ constexpr std::string time_units_label = "seconds";
 constexpr std::string player_score_label = "Score";
 
 /**
+ * @brief The label for the output number of rounds cleared by the player.
+ */
+constexpr std::string player_rounds_cleared_label = "Rounds Cleared";
+
+/**
  * @brief Retrieve the current date.
  */
 std::chrono::year_month_day get_date();
 
 } // anonymous namespace
 
-void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds, const std::uint32_t player_score) {
+void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds, const std::uint32_t player_score, const std::uint32_t player_rounds_cleared) {
 	std::ofstream file(path);
 	if (!file) {
 		std::runtime_error("Failed to open result file: " + path.string());
@@ -54,6 +59,7 @@ void write_results_to_file(const std::filesystem::path& path, const float elapse
 	file << '\n' << date_label << ": " << get_date();
 	file << '\n' << elapsed_time_label << ": " << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
 	file << '\n' << player_score_label << ": " << player_score;
+	file << '\n' << player_rounds_cleared_label << ": " << player_rounds_cleared;
 }
 
 namespace {

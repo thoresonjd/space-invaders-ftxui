@@ -33,6 +33,14 @@ void Player::update_score(const std::uint8_t score_addend) noexcept {
 	}
 }
 
+void Player::update_rounds_cleared() noexcept {
+	rounds_cleared++;
+}
+
 std::uint32_t Player::get_score() const noexcept {
 	return score;
+}
+
+std::uint32_t Player::get_rounds_cleared() const noexcept {
+	return rounds_cleared;
 }

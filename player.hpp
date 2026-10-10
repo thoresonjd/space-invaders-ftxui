@@ -27,6 +27,13 @@ private:
 	 */
 	std::uint32_t score = 0u;
 
+	/**
+	 * @brief The number of rounds cleared by the player.
+	 *
+	 * A single cleared round represents one entire alien swarm defeated.
+	 */
+	std::uint32_t rounds_cleared = 0u;
+
 public:
 
 	/**
@@ -42,10 +49,21 @@ public:
 	void update_score(const std::uint8_t score_addend) noexcept;
 
 	/**
+	 * @brief Increment the number of rounds cleared by the player.
+	 */
+	void update_rounds_cleared() noexcept;
+
+	/**
 	 * @brief Retrieve the player's current score.
 	 * @return The player's score.
 	 */
 	std::uint32_t get_score() const noexcept;
+
+	/**
+	 * @brief Retrieve the player's number of rounds cleared.
+	 * @return The player's number of cleared rounds.
+	 */
+	std::uint32_t get_rounds_cleared() const noexcept;
 
 	/**
 	 * @brief Retrieve the player's number of remaining lives.
