@@ -12,6 +12,7 @@
 #include "coordinate.hpp"
 #include "terminal.hpp"
 #include "config.hpp"
+#include "player.hpp"
 #include <print>
 #include <cassert>
 #include <cctype>
@@ -231,6 +232,7 @@ void space_invaders() {
 	// Initialize from file
 	const std::filesystem::path config_file("config.txt");
 	SpaceInvadersConfig config = parse_config_from_file(config_file);
+	Player player(config.num_player_lives);
 	Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
 	Direction swarm_direction = Direction::Right;
 	Cannon cannon(cannon_starting_position);

@@ -26,7 +26,12 @@ constexpr std::string config_file_header = "SpaceInvaders";
 /**
  * @brief The total number of required configuration key-value pairs.
  */
-constexpr std::uint8_t num_required_pairs = 2u;
+constexpr std::uint8_t num_required_pairs = 3u;
+
+/**
+ * @brief THe string representing the number of starting lives the player has.
+ */
+constexpr std::string player_lives_key = "playerLives";
 
 /**
  * @brief The string representing the number of rows in the alien swarm.
@@ -42,6 +47,7 @@ constexpr std::string swarm_cols_key = "swarmCols";
  * @brief The list of required configuration keys.
  */
 constexpr std::array<std::string, num_required_pairs> required_keys = {
+	player_lives_key,
 	swarm_rows_key,
 	swarm_cols_key
 };
@@ -50,6 +56,11 @@ constexpr std::array<std::string, num_required_pairs> required_keys = {
  * @brief The delimiter between a raw key-value pair.
  */
 constexpr char key_value_delimiter = '=';
+
+/**
+ * @breif The maximum number of lives the player can have.
+ */
+constexpr std::uint8_t max_player_lives = 3u;
 
 /**
  * @brief The maximum number of rows in the alien swarm.
@@ -97,6 +108,7 @@ SpaceInvadersConfig parse_config_from_file(const std::filesystem::path& path) {
 	std::unordered_map<std::string, std::string> raw_parsed_config = parse_raw_config(raw_config);
 	validate_raw_parsed_config(raw_parsed_config);
 	SpaceInvadersConfig config = {};
+	config.num_player_lives = parse_uint8_from_config(player_lives_key, raw_parsed_config[player_lives_key], max_player_lives);
 	config.num_swarm_rows = parse_uint8_from_config(swarm_rows_key, raw_parsed_config[swarm_rows_key], max_swarm_rows);
 	config.num_swarm_cols = parse_uint8_from_config(swarm_cols_key, raw_parsed_config[swarm_cols_key], max_swarm_cols);
 	return config;

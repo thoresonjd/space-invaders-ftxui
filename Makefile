@@ -13,7 +13,8 @@ OBJECTS = \
 	cannon.$(OBJ_EXT) \
 	config.$(OBJ_EXT) \
 	coordinate.$(OBJ_EXT) \
-	terminal.$(OBJ_EXT)
+	terminal.$(OBJ_EXT) \
+	player.$(OBJ_EXT)
 
 $(PROGRAM): $(PROGRAM).$(CXX_EXT) $(OBJECTS)
 	$(CXX) $(CXX_FLAGS) $^ -o $@
