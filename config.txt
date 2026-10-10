@@ -1,0 +1,3 @@
+SpaceInvaders
+swarmRows=5
+swarmCols=10

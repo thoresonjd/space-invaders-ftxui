@@ -11,6 +11,7 @@
 #include "direction.hpp"
 #include "coordinate.hpp"
 #include "terminal.hpp"
+#include "config.hpp"
 #include <print>
 #include <cassert>
 #include <cctype>
@@ -113,7 +114,11 @@ void space_invaders();
 } // anonymous namespace
 
 int main() {
-	space_invaders();
+	try {
+		space_invaders();
+	} catch (const std::exception& e) {
+		std::println("Exception thrown: {}", e.what());
+	}
 	return 0;
 }
 
@@ -224,9 +229,9 @@ void space_invaders() {
 #endif
 
 	// Initialize from file
-	constexpr std::uint8_t num_alien_rows = 5u;
-	constexpr std::uint8_t num_alien_columns = 10u;
-	Swarm swarm(num_alien_rows, num_alien_columns);
+	const std::filesystem::path config_file("config.txt");
+	SpaceInvadersConfig config = parse_config_from_file(config_file);
+	Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
 	Direction swarm_direction = Direction::Right;
 	Cannon cannon(cannon_starting_position);
 

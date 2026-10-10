@@ -11,6 +11,7 @@ OBJECTS = \
 	alien.$(OBJ_EXT) \
 	swarm.$(OBJ_EXT) \
 	cannon.$(OBJ_EXT) \
+	config.$(OBJ_EXT) \
 	coordinate.$(OBJ_EXT) \
 	terminal.$(OBJ_EXT)
 

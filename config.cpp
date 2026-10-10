@@ -1,0 +1,171 @@
+/**
+ * @file config.cpp
+ * @brief Configuration file utilities.
+ * @author Justin Thoreson
+ * @date Fall 2026
+ */
+
+#include "config.hpp"
+#include "coordinate.hpp"
+#include <array>
+#include <cstdint>
+#include <exception>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+
+namespace {
+
+/**
+ * @brief The line at the start of a Space Invaders config file.
+ */
+constexpr std::string config_file_header = "SpaceInvaders";
+
+/**
+ * @brief The total number of required configuration key-value pairs.
+ */
+constexpr std::uint8_t num_required_pairs = 2u;
+
+/**
+ * @brief The string representing the number of rows in the alien swarm.
+ */
+constexpr std::string swarm_rows_key = "swarmRows";
+
+/*
+ * @brief The string representing the number of columns in the alien swarm.
+ */
+constexpr std::string swarm_cols_key = "swarmCols";
+
+/**
+ * @brief The list of required configuration keys.
+ */
+constexpr std::array<std::string, num_required_pairs> required_keys = {
+	swarm_rows_key,
+	swarm_cols_key
+};
+
+/**
+ * @brief The delimiter between a raw key-value pair.
+ */
+constexpr char key_value_delimiter = '=';
+
+/**
+ * @brief The maximum number of rows in the alien swarm.
+ */
+constexpr std::uint8_t max_swarm_rows = max_world_coordinate / 4u;
+
+/**
+ * @brief The maximum number of columns in the alien swarm.
+ */
+constexpr std::uint8_t max_swarm_cols = max_world_coordinate / 4u;
+
+/**
+ * @brief Read raw configuration data from a file.
+ * @param[in] path The configuration file path.
+ * @return A string containing raw configuration file data.
+ */
+std::string read_raw_config(const std::filesystem::path& path);
+
+/**
+ * @brief Parse raw configuration data from a string.
+ * @param[in] raw_config The string containing the raw configuration data.
+ * @return A hash map containing raw key-value pairs of the configuration data.
+ */
+std::unordered_map<std::string, std::string> parse_raw_config(const std::string& raw_config);
+
+/**
+ * @brief Validate the raw parsed key-value pairs of the configuration data.
+ * @param[in] raw_parsed_config The raw key-value pairs of the configuration.
+ */
+void validate_raw_parsed_config(std::unordered_map<std::string, std::string> raw_parsed_config);
+
+/**
+ * @brief Parse a uint8_t value from a raw string entry in the configuration.
+ * @param[in] key The key corresponding to the value to be parsed.
+ * @param[in] raw_value The raw value to parse.
+ * @param[in] max_value The maximum allowed uint8_t value.
+ * @return The parsed uint8_t value.
+ */
+std::uint8_t parse_uint8_from_config(const std::string& key, const std::string& raw_value, const std::uint8_t max_value);
+
+} // anonymous namespace
+
+SpaceInvadersConfig parse_config_from_file(const std::filesystem::path& path) {
+	std::string raw_config = read_raw_config(path);
+	std::unordered_map<std::string, std::string> raw_parsed_config = parse_raw_config(raw_config);
+	validate_raw_parsed_config(raw_parsed_config);
+	SpaceInvadersConfig config = {};
+	config.num_swarm_rows = parse_uint8_from_config(swarm_rows_key, raw_parsed_config[swarm_rows_key], max_swarm_rows);
+	config.num_swarm_cols = parse_uint8_from_config(swarm_cols_key, raw_parsed_config[swarm_cols_key], max_swarm_cols);
+	return config;
+}
+
+namespace {
+
+std::string read_raw_config(const std::filesystem::path& path) {
+	const auto file_size = std::filesystem::file_size(path);
+	std::string	raw_config(file_size, '\0');
+	std::ifstream file(path);
+	if (!file) {
+		throw std::runtime_error("Failed to open file: " + path.string());
+	}
+	file.read(raw_config.data(), static_cast<std::streamsize>(file_size));
+	std::streamsize chars_read = file.gcount();
+	raw_config.resize(static_cast<size_t>(chars_read));
+	return raw_config;
+}
+
+std::unordered_map<std::string, std::string> parse_raw_config(const std::string& raw_config) {
+	std::unordered_map<std::string, std::string> raw_parsed_config;
+	std::istringstream string_stream(raw_config);
+	std::string line;
+	std::getline(string_stream, line);
+	if (!line.contains(config_file_header)) {
+		throw std::runtime_error("File doesn't contain required header \"" + config_file_header + "\".");
+	}
+	while (std::getline(string_stream, line)) {
+		if (line.empty()) {
+			continue;
+		}
+		std::size_t delimiter_index = line.find(key_value_delimiter);
+		if (delimiter_index == std::string::npos) {
+			throw std::runtime_error("Failed to parse line: " + line);
+		}
+		std::string key = line.substr(0u, delimiter_index);
+		std::string value = line.substr(delimiter_index + 1u);
+		if (raw_parsed_config.contains(key)) {
+			throw std::runtime_error("Duplicate key found: " + key);
+		}
+		raw_parsed_config[key] = value;
+	}
+	return raw_parsed_config;
+}
+
+void validate_raw_parsed_config(std::unordered_map<std::string, std::string> raw_parsed_config) {
+	if (raw_parsed_config.size() != num_required_pairs) {
+		throw std::runtime_error("Invalid number of key-value pairs.");
+	}
+	for (const std::string& key : required_keys) {
+		if (!raw_parsed_config.contains(key)) {
+			throw std::runtime_error("Required key \"" + key + "\" not found.");
+		}
+	}
+}
+
+std::uint8_t parse_uint8_from_config(const std::string& key, const std::string& raw_value, const std::uint8_t max_value) {
+	std::uint64_t parsed_value;
+	try {
+		parsed_value = std::stoul(raw_value);
+	} catch (...) {
+		throw std::runtime_error("Failed to parse \"" + key + "\" value: " + raw_value);
+	}
+	if (parsed_value > max_value) {
+		throw std::runtime_error("Invalid configuration vlaue for \"" + key + "\": " + raw_value);
+	}
+	return static_cast<std::uint8_t>(parsed_value);
+}
+
+} // anonymous namespace
+
