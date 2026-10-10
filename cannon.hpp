@@ -9,9 +9,9 @@
 #ifndef CANNON_HPP
 #define CANNON_HPP
 
-#include <cstdint>
-#include "direction.hpp"
 #include "coordinate.hpp"
+#include "direction.hpp"
+#include <cstdint>
 
 /**
  * @brief The cannon controlled by the player.
@@ -19,31 +19,32 @@
 class Cannon {
 private:
 
-	/**
-	 * @brief The cannon's position within the game grid.
-	 */
-	WorldCoordinate position;
+    /**
+     * @brief The cannon's position within the game grid.
+     */
+    WorldCoordinate position;
 
 public:
 
-	/**
-	 * @brief Construct a Cannon object.
-	 * @param[in] cannon_position The starting position of the cannon.
-	 */
-	explicit Cannon(const WorldCoordinate cannon_position) noexcept;
+    /**
+     * @brief Construct a Cannon object.
+     * @param[in] cannon_position The starting position of the cannon.
+     */
+    explicit Cannon(const WorldCoordinate cannon_position) noexcept;
 
-	/**
-	 * @brief Move the cannon in the provided direction.
-	 * @param[in] direction The direction in which to move the cannon.
-	 * @param[in] delta_time_seconds The seconds that it takes to move.
-	 */
-	void move(const Direction direction, const float delta_time_seconds) noexcept;
+    /**
+     * @brief Move the cannon in the provided direction.
+     * @param[in] direction The direction in which to move the cannon.
+     * @param[in] delta_time_seconds The seconds that it takes to move.
+     */
+    void move(
+        const Direction direction, const float delta_time_seconds) noexcept;
 
-	/**
-	 * @brief Retrieve the cannon's current position.
-	 * @return The cannon's position.
-	 */
-	WorldCoordinate get_position() const noexcept;
+    /**
+     * @brief Retrieve the cannon's current position.
+     * @return The coordiante of the cannon in world space.
+     */
+    WorldCoordinate get_position() const noexcept;
 };
 
 #endif // CANNON_HPP

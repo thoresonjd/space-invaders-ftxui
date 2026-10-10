@@ -19,33 +19,33 @@
 class Terminal {
 private:
 
-	/**
-	 * @brief The original terminal attributes.
-	 */
-	termios original_termios;
+    /**
+     * @brief The original terminal attributes.
+     */
+    termios original_termios;
 
-	/**
-	 * @brief Configure a raw terminal (no echo, noncanonical mode).
-	 */
-	void set_terminal_raw() noexcept;
+    /**
+     * @brief Configure a raw terminal (no echo, noncanonical mode).
+     */
+    void set_terminal_raw() noexcept;
 
-	/**
-	 * @brief Configure the terminal to use its original attributes.
-	 */
-	void set_terminal_original() noexcept;
+    /**
+     * @brief Configure the terminal to use its original attributes.
+     */
+    void set_terminal_original() noexcept;
 
 public:
-	
-	/**
-	 * @brief Construct a Terminal object; configure a raw terminal.
-	 */
-	Terminal() noexcept;
 
-	/**
-	 * @brief Destroy a Terminal object; reset the terminal.
- 	 */
-	~Terminal();
-	
+    /**
+     * @brief Construct a Terminal object; configure a raw terminal.
+     */
+    Terminal() noexcept;
+
+    /**
+     * @brief Destroy a Terminal object; reset the terminal.
+      */
+    ~Terminal();
+
 };
 
 #endif // __linux__

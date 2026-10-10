@@ -6,10 +6,10 @@
  */
 
 #include "result.hpp"
-#include <fstream>
-#include <filesystem>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 
 namespace {
 
@@ -50,22 +50,32 @@ std::chrono::year_month_day get_date();
 
 } // anonymous namespace
 
-void write_results_to_file(const std::filesystem::path& path, const float elapsed_time_seconds, const std::uint32_t player_score, const std::uint32_t player_rounds_cleared) {
-	std::ofstream file(path);
-	if (!file) {
-		std::runtime_error("Failed to open result file: " + path.string());
-	}
-	file.write(output_header.data(), static_cast<std::streamsize>(output_header.size()));
-	file << '\n' << date_label << ": " << get_date();
-	file << '\n' << elapsed_time_label << ": " << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
-	file << '\n' << player_score_label << ": " << player_score;
-	file << '\n' << player_rounds_cleared_label << ": " << player_rounds_cleared;
+void write_results_to_file(
+    const std::filesystem::path& path,
+    const float elapsed_time_seconds,
+    const std::uint32_t player_score,
+    const std::uint32_t player_rounds_cleared
+) {
+    std::ofstream file(path);
+    if (!file) {
+        throw std::runtime_error("Failed to open result file: " + path.string());
+    }
+    file.write(
+        output_header.data(),
+        static_cast<std::streamsize>(output_header.size()));
+    file << '\n' << date_label << ": " << get_date();
+    file << '\n' << elapsed_time_label << ": "
+        << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
+    file << '\n' << player_score_label << ": " << player_score;
+    file << '\n' << player_rounds_cleared_label
+        << ": " << player_rounds_cleared;
 }
 
 namespace {
 
 std::chrono::year_month_day get_date() {
-	return std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now());
+    return std::chrono::floor<std::chrono::days>(
+        std::chrono::system_clock::now());
 }
 
 } // anonymous namespace

@@ -6,19 +6,19 @@
  */
 
 #include "alien.hpp"
-#include "swarm.hpp"
 #include "cannon.hpp"
-#include "direction.hpp"
-#include "coordinate.hpp"
-#include "terminal.hpp"
 #include "config.hpp"
+#include "coordinate.hpp"
+#include "direction.hpp"
 #include "player.hpp"
 #include "result.hpp"
-#include <print>
+#include "swarm.hpp"
+#include "terminal.hpp"
 #include <cassert>
 #include <cctype>
-#include <cstdint>
 #include <chrono>
+#include <cstdint>
+#include <print>
 
 // For nonblocking input
 #ifdef __linux__
@@ -42,8 +42,8 @@ constexpr std::uint8_t screen_height = 20u;
  * @brief The starting position of the cannon.
  */
 constexpr WorldCoordinate cannon_starting_position = {
-	.x = max_world_coordinate * 0.5f, // horizontally at the middle
-	.y = max_world_coordinate * 0.95f // vertically 5% up from the bottom
+    .x = max_world_coordinate * 0.5f, // horizontally at the middle
+    .y = max_world_coordinate * 0.95f // vertically 5% up from the bottom
 };
 
 /**
@@ -51,10 +51,10 @@ constexpr WorldCoordinate cannon_starting_position = {
  *        via keyboard input.
  */
 enum class Command {
-	None,
-	Quit,
-	MoveLeft,
-	MoveRight
+    None,
+    Quit,
+    MoveLeft,
+    MoveRight
 };
 
 /**
@@ -69,7 +69,10 @@ Command read_keyboard_input() noexcept;
  * @param[in,out] direction The direction to move the swarm.
  * @param[in] delta_time_seconds The seconds that it takes to move the swarm.
  */
-void move_swarm(Swarm& swarm, const Direction& direction, const float& delta_time_seconds) noexcept;
+void move_swarm(
+    Swarm& swarm,
+    const Direction& direction,
+    const float& delta_time_seconds) noexcept;
 
 /**
  * @brief Adjust the position of the cannon
@@ -77,7 +80,10 @@ void move_swarm(Swarm& swarm, const Direction& direction, const float& delta_tim
  * @param[in,out] direction The direction to move the cannon.
  * @param[in] delta_time_seconds The seconds that it takes to move the cannon.
  */
-void move_cannon(Cannon& cannon, const Direction& direction, const float& delta_time_seconds) noexcept;
+void move_cannon(
+    Cannon& cannon,
+    const Direction& direction,
+    const float& delta_time_seconds) noexcept;
 
 /**
  * @brief Change the alien swarm's direction of travel.
@@ -116,170 +122,189 @@ void space_invaders();
 } // anonymous namespace
 
 int main() {
-	try {
-		space_invaders();
-	} catch (const std::exception& e) {
-		std::println("Exception thrown: {}", e.what());
-	}
-	return 0;
+    try {
+        space_invaders();
+    } catch (const std::exception& e) {
+        std::println("Exception thrown: {}", e.what());
+    }
+    return 0;
 }
 
 namespace {
 
 Command read_keyboard_input() noexcept {
 #ifdef __linux__
-	pollfd fds;
-	fds.fd = STDIN_FILENO;
-	fds.events = POLLIN;
-	if (poll(&fds, 1, 0) > 0) {
-		char c;
-		if (read(STDIN_FILENO, &c, 1) > -1) {
-			switch (static_cast<char>(std::toupper(c))) {
-				case 'Q': return Command::Quit;
-				case 'A': return Command::MoveLeft;
-				case 'D': return Command::MoveRight;
-				default:  return Command::None;
-			}
-		}
-	}
-	return Command::None;
+    pollfd fds;
+    fds.fd = STDIN_FILENO;
+    fds.events = POLLIN;
+    if (poll(&fds, 1, 0) > 0) {
+        char c;
+        if (read(STDIN_FILENO, &c, 1) > -1) {
+            switch (static_cast<char>(std::toupper(c))) {
+                case 'Q': return Command::Quit;
+                case 'A': return Command::MoveLeft;
+                case 'D': return Command::MoveRight;
+                default:  return Command::None;
+            }
+        }
+    }
+    return Command::None;
 #endif
 }
 
-void move_swarm(Swarm& swarm, const Direction& direction, const float& delta_time_seconds) noexcept {
-	WorldCoordinate topleft_position = swarm.get_topleft_position();
-	WorldCoordinate bottomright_position = swarm.get_bottomright_position();
-	if (bottomright_position.x >= max_world_coordinate || topleft_position.x <= min_world_coordinate) {
-		swarm.descend();
-	}
-	swarm.move(direction, delta_time_seconds);
+void move_swarm(
+    Swarm& swarm,
+    const Direction& direction,
+    const float& delta_time_seconds
+) noexcept {
+    WorldCoordinate topleft_position = swarm.get_topleft_position();
+    WorldCoordinate bottomright_position = swarm.get_bottomright_position();
+    if (bottomright_position.x >= max_world_coordinate
+        || topleft_position.x <= min_world_coordinate) {
+        swarm.descend();
+    }
+    swarm.move(direction, delta_time_seconds);
 }
 
-void move_cannon(Cannon& cannon, const Direction& direction, const float& delta_time_seconds) noexcept {
-	WorldCoordinate cannon_position = cannon.get_position();
-	if (direction == Direction::Left && cannon_position.x > min_world_coordinate) {
-		cannon.move(Direction::Left, delta_time_seconds);
-	} else if (direction == Direction::Right && cannon_position.x < max_world_coordinate) {
-		cannon.move(Direction::Right, delta_time_seconds);
-	}
+void move_cannon(
+    Cannon& cannon,
+    const Direction& direction,
+    const float& delta_time_seconds
+) noexcept {
+    WorldCoordinate cannon_position = cannon.get_position();
+    if (direction == Direction::Left
+        && cannon_position.x > min_world_coordinate) {
+        cannon.move(Direction::Left, delta_time_seconds);
+    } else if (direction == Direction::Right
+        && cannon_position.x < max_world_coordinate) {
+        cannon.move(Direction::Right, delta_time_seconds);
+    }
 }
 
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
-	WorldCoordinate topleft_position = swarm.get_topleft_position();
-	WorldCoordinate bottomright_position = swarm.get_bottomright_position();
-	if (bottomright_position.x >= max_world_coordinate) {
-		direction = Direction::Left;
-	} else if (topleft_position.x <= min_world_coordinate) {
-		direction = Direction::Right;
-	}
+    WorldCoordinate topleft_position = swarm.get_topleft_position();
+    WorldCoordinate bottomright_position = swarm.get_bottomright_position();
+    if (bottomright_position.x >= max_world_coordinate) {
+        direction = Direction::Left;
+    } else if (topleft_position.x <= min_world_coordinate) {
+        direction = Direction::Right;
+    }
 }
 
 bool has_swarm_reached_bottom(const Swarm& swarm) noexcept {
-	WorldCoordinate bottomright_position = swarm.get_bottomright_position();
-	return bottomright_position.y >= max_world_coordinate;
+    WorldCoordinate bottomright_position = swarm.get_bottomright_position();
+    return bottomright_position.y >= max_world_coordinate;
 }
 
 void clear_screen() {
-	std::print("\x1b[2J\x1b[H");
+    std::print("\x1b[2J\x1b[H");
 }
 
 char alien_species_to_character(const Alien::Species species) noexcept {
-	char alien_character;
-	switch (species) {
-		case Alien::Species::Octopus: alien_character = 'O'; break;
-		case Alien::Species::Crab:    alien_character = 'C'; break;
-		case Alien::Species::Squid:   alien_character = 'S'; break;
-	}
-	return alien_character;
+    char alien_character;
+    switch (species) {
+        case Alien::Species::Octopus: alien_character = 'O'; break;
+        case Alien::Species::Crab:    alien_character = 'C'; break;
+        case Alien::Species::Squid:   alien_character = 'S'; break;
+    }
+    return alien_character;
 }
 
 void render_swarm(const Swarm& swarm) {
-	const std::uint8_t num_rows = swarm.get_rows();
-	const std::uint8_t num_columns = swarm.get_columns();
-	for (std::uint8_t row = 0u; row < num_rows; row++) {
-		for (std::uint8_t col = 0u; col < num_columns; col++) {
-			WorldCoordinate alien_world = swarm.get_alien_position(row, col);
-			ScreenCoordinate alien_screen = world_to_screen(alien_world, screen_width, screen_height);
-			Alien::Species alien_species = swarm.get_alien_species(row, col);
-			char alien_character = alien_species_to_character(alien_species);
-			std::print("\x1b[{};{}H{}", alien_screen.y + 1u, alien_screen.x + 1u, alien_character);
-		}
-	}
+    const std::uint8_t num_rows = swarm.get_rows();
+    const std::uint8_t num_columns = swarm.get_columns();
+    for (std::uint8_t row = 0u; row < num_rows; row++) {
+        for (std::uint8_t col = 0u; col < num_columns; col++) {
+            WorldCoordinate alien_world = swarm.get_alien_position(row, col);
+            ScreenCoordinate alien_screen =
+                world_to_screen(alien_world, screen_width, screen_height);
+            Alien::Species alien_species = swarm.get_alien_species(row, col);
+            char alien_character = alien_species_to_character(alien_species);
+            std::print("\x1b[{};{}H{}",
+                alien_screen.y + 1u, alien_screen.x + 1u, alien_character);
+        }
+    }
 }
 
 void render_cannon(const Cannon& cannon) {
-	WorldCoordinate cannon_world = cannon.get_position();
-	ScreenCoordinate cannon_screen = world_to_screen(cannon_world, screen_width, screen_height);
-	std::println("\x1b[{};{}HP", cannon_screen.y + 1u, cannon_screen.x + 1u);
+    WorldCoordinate cannon_world = cannon.get_position();
+    ScreenCoordinate cannon_screen =
+        world_to_screen(cannon_world, screen_width, screen_height);
+    std::println("\x1b[{};{}HP", cannon_screen.y + 1u, cannon_screen.x + 1u);
 }
 
 void render_border() {
-	// Bottom wall
-	for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
-		std::print("\x1b[{};{}H#", screen_height + 2u, i);
-	}
-	// Right wall
-	for (std::uint8_t i = 1u; i <= screen_height + 1u; i++) {
-		std::print("\x1b[{};{}H#", i, screen_width + 1u);
-	}
+    // Bottom wall
+    for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
+        std::print("\x1b[{};{}H#", screen_height + 2u, i);
+    }
+    // Right wall
+    for (std::uint8_t i = 1u; i <= screen_height + 1u; i++) {
+        std::print("\x1b[{};{}H#", i, screen_width + 1u);
+    }
 }
 
 void space_invaders() {
 #ifdef __linux__
-	// Configure terminal for nonblocking input
-	Terminal terminal;
+    // Configure terminal for nonblocking input
+    Terminal terminal;
 #endif
 
-	// Initialize from file
-	const std::filesystem::path config_file("config.txt");
-	SpaceInvadersConfig config = parse_config_from_file(config_file);
-	Player player(config.num_player_lives);
-	Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
-	Direction swarm_direction = Direction::Right;
-	Cannon cannon(cannon_starting_position);
+    // Initialize from file
+    const std::filesystem::path config_file("config.txt");
+    SpaceInvadersConfig config = parse_config_from_file(config_file);
+    Player player(config.num_player_lives);
+    Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
+    Direction swarm_direction = Direction::Right;
+    Cannon cannon(cannon_starting_position);
 
-	// Game loop
-	using time_point = std::chrono::time_point<std::chrono::steady_clock>;
-	time_point last_frame = std::chrono::steady_clock::now();
-	float elapsed_time_seconds = 0.0f;
-	bool is_game_over = false;
-	while (!is_game_over) {
-		// Time calculation
-		time_point current_frame = std::chrono::steady_clock::now();
-		float delta_time_seconds = (std::chrono::duration<float>(current_frame - last_frame)).count();
-		elapsed_time_seconds += delta_time_seconds;
-		last_frame = current_frame;
+    // Game loop
+    using time_point = std::chrono::time_point<std::chrono::steady_clock>;
+    time_point last_frame = std::chrono::steady_clock::now();
+    float elapsed_time_seconds = 0.0f;
+    bool is_game_over = false;
+    while (!is_game_over) {
+        // Time calculation
+        time_point current_frame = std::chrono::steady_clock::now();
+        float delta_time_seconds =
+            (std::chrono::duration<float>(current_frame - last_frame)).count();
+        elapsed_time_seconds += delta_time_seconds;
+        last_frame = current_frame;
 
-		// Check for input in a non-blocking manner
-		Command command = read_keyboard_input();
-		if (command == Command::Quit) {
-			is_game_over = true;
-		}
+        // Check for input in a non-blocking manner
+        Command command = read_keyboard_input();
+        if (command == Command::Quit) {
+            is_game_over = true;
+        }
 
-		// Process data
-		move_swarm(swarm, swarm_direction, delta_time_seconds);
-		if (command == Command::MoveLeft) {
-			move_cannon(cannon, Direction::Left, delta_time_seconds);
-		} else if (command == Command::MoveRight) {
-			move_cannon(cannon, Direction::Right, delta_time_seconds);
-		}
-		update_swarm_direction(swarm, swarm_direction);
-		if (!is_game_over && has_swarm_reached_bottom(swarm)) {
-			is_game_over = true;
-		}
+        // Process data
+        move_swarm(swarm, swarm_direction, delta_time_seconds);
+        if (command == Command::MoveLeft) {
+            move_cannon(cannon, Direction::Left, delta_time_seconds);
+        } else if (command == Command::MoveRight) {
+            move_cannon(cannon, Direction::Right, delta_time_seconds);
+        }
+        update_swarm_direction(swarm, swarm_direction);
+        if (!is_game_over && has_swarm_reached_bottom(swarm)) {
+            is_game_over = true;
+        }
 
-		// Render visuals
-		clear_screen();
-		render_border();
-		render_swarm(swarm);
-		render_cannon(cannon);
-	}
+        // Render visuals
+        clear_screen();
+        render_border();
+        render_swarm(swarm);
+        render_cannon(cannon);
+    }
 
-	// Output results to file
-	player.update_score(100u);      // TEMP: artificially inflate player's score
-	player.update_rounds_cleared(); // TEMP: artificially inflate player's cleared rounds
-	const std::filesystem::path output_file("results.txt");
-	write_results_to_file(output_file, elapsed_time_seconds, player.get_score(), player.get_rounds_cleared());
+    // Output results to file
+    // TEMP: artificially inflate player's score
+    player.update_score(100u);
+    // TEMP: artificially inflate player's cleared rounds
+    player.update_rounds_cleared();
+    const std::filesystem::path output_file("results.txt");
+    write_results_to_file(
+        output_file, elapsed_time_seconds,
+        player.get_score(), player.get_rounds_cleared());
 }
 
 } // anonymous namespace

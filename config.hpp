@@ -17,20 +17,20 @@
  */
 struct SpaceInvadersConfig {
 
-	/**
-	 * @brief The number of starting lives the player has.
-	 */
-	std::uint8_t num_player_lives;
+    /**
+     * @brief The number of starting lives the player has.
+     */
+    std::uint8_t num_player_lives;
 
-	/**
-	 * @brief The number of rows in the invading alien swarm.
-	 */
-	std::uint8_t num_swarm_rows;
+    /**
+     * @brief The number of rows in the invading alien swarm.
+     */
+    std::uint8_t num_swarm_rows;
 
-	/**
-	 * @brief The number of columns in the invading alien swarm.
-	 */
-	std::uint8_t num_swarm_cols;
+    /**
+     * @brief The number of columns in the invading alien swarm.
+     */
+    std::uint8_t num_swarm_cols;
 };
 
 /**

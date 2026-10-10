@@ -6,8 +6,8 @@
  */
 
 #include "alien.hpp"
-#include "direction.hpp"
 #include "coordinate.hpp"
+#include "direction.hpp"
 
 namespace {
 
@@ -23,24 +23,28 @@ constexpr float vertical_drop = max_world_coordinate * 0.05f;
 
 } // anonymous namespace
 
-Alien::Alien(const Species alien_species, const WorldCoordinate alien_position) noexcept: species(alien_species), position(alien_position) {}
+Alien::Alien(
+    const Species alien_species, const WorldCoordinate alien_position
+) noexcept: species(alien_species), position(alien_position) {}
 
-void Alien::move(const Direction direction, const float delta_time_seconds) noexcept {
-	const float velocity = horizontal_movement_speed * delta_time_seconds;
-	switch (direction) {
-		case Direction::Left:  position.x -= velocity; break;
-		case Direction::Right: position.x += velocity; break;
-	}
+void Alien::move(
+    const Direction direction, const float delta_time_seconds
+) noexcept {
+    const float velocity = horizontal_movement_speed * delta_time_seconds;
+    switch (direction) {
+        case Direction::Left:  position.x -= velocity; break;
+        case Direction::Right: position.x += velocity; break;
+    }
 }
 
 void Alien::descend() noexcept {
-	position.y += vertical_drop;
+    position.y += vertical_drop;
 }
 
 Alien::Species Alien::get_species() const noexcept {
-	return species;
+    return species;
 }
 
 WorldCoordinate Alien::get_position() const noexcept {
-	return position;
+    return position;
 }

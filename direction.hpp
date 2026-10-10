@@ -15,8 +15,8 @@
  * @brief Enumeration of all directions in which an alien can travel.
  */
 enum class Direction : std::uint8_t {
-	Left  = 0u,
-	Right = 1u,
+    Left  = 0u,
+    Right = 1u,
 };
 
 #endif // DIRECTION_HPP
