@@ -14,7 +14,8 @@ OBJECTS = \
 	config.$(OBJ_EXT) \
 	coordinate.$(OBJ_EXT) \
 	terminal.$(OBJ_EXT) \
-	player.$(OBJ_EXT)
+	player.$(OBJ_EXT) \
+	result.$(OBJ_EXT)
 
 $(PROGRAM): $(PROGRAM).$(CXX_EXT) $(OBJECTS)
 	$(CXX) $(CXX_FLAGS) $^ -o $@

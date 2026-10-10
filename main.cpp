@@ -13,6 +13,7 @@
 #include "terminal.hpp"
 #include "config.hpp"
 #include "player.hpp"
+#include "result.hpp"
 #include <print>
 #include <cassert>
 #include <cctype>
@@ -240,11 +241,13 @@ void space_invaders() {
 	// Game loop
 	using time_point = std::chrono::time_point<std::chrono::steady_clock>;
 	time_point last_frame = std::chrono::steady_clock::now();
+	float elapsed_time_seconds = 0.0f;
 	bool is_game_over = false;
 	while (!is_game_over) {
 		// Time calculation
 		time_point current_frame = std::chrono::steady_clock::now();
 		float delta_time_seconds = (std::chrono::duration<float>(current_frame - last_frame)).count();
+		elapsed_time_seconds += delta_time_seconds;
 		last_frame = current_frame;
 
 		// Check for input in a non-blocking manner
@@ -271,9 +274,10 @@ void space_invaders() {
 		render_swarm(swarm);
 		render_cannon(cannon);
 	}
-	// Output results to file
 
-	// Cleanup
+	// Output results to file
+	const std::filesystem::path output_file("results.txt");
+	write_results_to_file(output_file, elapsed_time_seconds);
 }
 
 } // anonymous namespace
