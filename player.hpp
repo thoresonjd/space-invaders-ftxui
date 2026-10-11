@@ -39,6 +39,11 @@ private:
      */
     std::uint32_t rounds_cleared = 0u;
 
+    /**
+     * @brief The number of aliens eliminated by the player.
+     */
+    std::uint32_t aliens_eliminated = 0u;
+
 public:
 
     /**
@@ -59,6 +64,11 @@ public:
     void update_rounds_cleared() noexcept;
 
     /**
+     * @brief Increment the number of aliens eliminated by the player.
+     */
+    void update_aliens_eliminated() noexcept;
+
+    /**
      * @brief Retrieve the player's current score.
      * @return The player's score.
      */
@@ -69,6 +79,12 @@ public:
      * @return The player's number of cleared rounds.
      */
     std::uint32_t get_rounds_cleared() const noexcept;
+
+    /**
+     * @brief Retrieve the player's number of aliens eliminated.
+     * @return The player's number of aliens eliminated;
+     */
+    std::uint32_t get_aliens_eliminated() const noexcept;
 
     /**
      * @brief Retrieve the player's number of remaining lives.

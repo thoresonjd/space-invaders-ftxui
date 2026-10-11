@@ -345,14 +345,16 @@ void space_invaders() {
     }
 
     // Output results to file
-    // TEMP: artificially inflate player's score
+    // TEMP: artificially inflate player's score,
+    //       rounds completed, aliens eliminated
     player.update_score(100u);
-    // TEMP: artificially inflate player's cleared rounds
     player.update_rounds_cleared();
+    player.update_aliens_eliminated();
     const std::filesystem::path output_file("results.txt");
     write_results_to_file(
         output_file, elapsed_time_seconds,
-        player.get_score(), player.get_rounds_cleared());
+        player.get_score(), player.get_rounds_cleared(),
+        player.get_aliens_eliminated());
 }
 
 } // anonymous namespace
