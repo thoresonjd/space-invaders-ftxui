@@ -29,6 +29,11 @@ public:
 private:
 
     /**
+     * @brief The base movement speed of the cannon in world units per second.
+     */
+    static constexpr float movement_speed = max_world_coordinate * 0.5f;
+
+    /**
      * @brief The bullet category.
      */
     Category category;

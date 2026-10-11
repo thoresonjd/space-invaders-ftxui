@@ -22,6 +22,49 @@ class Swarm {
 private:
 
     /**
+     * @brief The minimum number of rows in the alien swarm.
+     */
+    static constexpr std::uint8_t min_swarm_rows = 3u;
+
+    /**
+     * @brief The maximum number of rows in the alien swarm.
+     */
+    static constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
+        max_world_coordinate / 4u);
+
+    /**
+     * @brief The minimum number of columns in the alien swarm.
+     */
+    static constexpr std::uint8_t min_swarm_columns = 1u;
+
+    /**
+     * @brief The maximum number of columns in the alien swarm.
+     */
+    static constexpr std::uint8_t max_swarm_columns = static_cast<std::uint8_t>(
+        max_world_coordinate / 4u);
+
+    /**
+     * @brief The total width of the world the swarm occupies.
+     *
+     * Used to offset the aliens within the swarm along the x-axis.
+     * Measured from 0.0 to 1.0 (percentage).
+     */
+    static constexpr float swarm_world_occupancy_x = 0.6f;
+
+    /**
+     * @brief The total height of the world the swarm occupies.
+     *
+     * Used to offset the aliens within the swarm along the y-axis.
+     * Measured from 0.0 to 1.0 (percentage).
+     */
+    static constexpr float swarm_world_occupancy_y = 0.4f;
+
+    /**
+     * @brief The offset/margin of the swarm within world space.
+     */
+    static constexpr float swarm_world_offset = 0.1f;
+
+    /**
      * @brief The underlying collection of aliens within the swarm.
      */
     std::vector<Alien> aliens;

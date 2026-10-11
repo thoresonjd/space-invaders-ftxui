@@ -34,6 +34,17 @@ public:
 private:
 
     /**
+     * @brief The base horizontal movement speed of an alien (units per second).
+     */
+    static constexpr float horizontal_movement_speed =
+        max_world_coordinate * 0.1f;
+
+    /**
+     * @brief The number of fixed world space units to shift downward by.
+     */
+    static constexpr float vertical_drop = max_world_coordinate * 0.05f;
+
+    /**
      * @brief The species of the alien.
      */
     Species species;

@@ -18,6 +18,11 @@ class Player {
 private:
 
     /**
+     * @brief The maximum allowed player score.
+     */
+    static constexpr std::uint32_t max_player_score = 10000u;
+
+    /**
      * @brief The number of lives the player has remaining.
      */
     std::uint8_t lives;

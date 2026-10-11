@@ -8,15 +8,6 @@
 #include "player.hpp"
 #include <cstdint>
 
-namespace {
-
-/**
- * @brief The maximum allowed player score.
- */
-constexpr std::uint32_t max_player_score = 10000u;
-
-} // anonymous namespace
-
 Player::Player(
     const std::uint8_t starting_lives
 ) noexcept : lives(starting_lives) {};

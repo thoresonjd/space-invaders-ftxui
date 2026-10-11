@@ -20,6 +20,24 @@ class Cannon {
 private:
 
     /**
+     * @brief The base movement speed of the cannon in world units per second.
+     */
+    static constexpr float movement_speed = max_world_coordinate * 0.3f;
+
+    /**
+     * TEMP:
+     * @brief The degree in which to magnify the movement speed.
+     *
+     * Currently, the input is solely based on STDIN, so this is necessary to
+     * combat the key rate limiting (WSL).
+     */
+    #ifdef __linux__
+    static constexpr float movement_speed_magnifier = 250.0f;
+    #elifdef _MSC_VER
+    static constexpr float movement_speed_magnifier = 10.0f;
+    #endif
+
+    /**
      * @brief The cannon's position within the game grid.
      */
     WorldCoordinate position;

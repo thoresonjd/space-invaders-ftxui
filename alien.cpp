@@ -10,20 +10,6 @@
 #include "direction.hpp"
 #include <cassert>
 
-namespace {
-
-/**
- * @brief The base horizontal movement speed of an alien in units per second.
- */
-constexpr float horizontal_movement_speed = max_world_coordinate * 0.1f;
-
-/**
- * @brief The number of fixed world space units to shift downward by.
- */
-constexpr float vertical_drop = max_world_coordinate * 0.05f;
-
-} // anonymous namespace
-
 Alien::Alien(
     const Species alien_species, const WorldCoordinate alien_position
 ) noexcept: species(alien_species), position(alien_position) {}
