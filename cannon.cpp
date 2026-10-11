@@ -21,8 +21,18 @@ void Cannon::move(
     const float velocity =
         movement_speed * delta_time_seconds * movement_speed_magnifier;
     switch (direction) {
-        case Direction::Left:  position.x -= velocity; break;
-        case Direction::Right: position.x += velocity; break;
+        case Direction::Left:
+            position.x -= velocity;
+            if (position.x < min_world_coordinate) {
+                position.x = min_world_coordinate;
+            }
+            break;
+        case Direction::Right:
+            position.x += velocity;
+            if (position.x > max_world_coordinate) {
+                position.x = max_world_coordinate;
+            }
+            break;
         case Direction::Up:   break;
         case Direction::Down: break;
     }

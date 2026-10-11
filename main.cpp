@@ -173,12 +173,9 @@ void move_cannon(
     const Direction direction,
     const float delta_time_seconds
 ) noexcept {
-    WorldCoordinate cannon_position = cannon.get_position();
-    if (direction == Direction::Left
-        && cannon_position.x > min_world_coordinate) {
+    if (direction == Direction::Left) {
         cannon.move(Direction::Left, delta_time_seconds);
-    } else if (direction == Direction::Right
-        && cannon_position.x < max_world_coordinate) {
+    } else if (direction == Direction::Right) {
         cannon.move(Direction::Right, delta_time_seconds);
     }
 }
@@ -188,12 +185,9 @@ void move_bullet(
     const Direction direction,
     const float delta_time_seconds
 ) noexcept {
-    WorldCoordinate bullet_position = bullet.get_position();
-    if (direction == Direction::Up
-        && bullet_position.y > min_world_coordinate) {
+    if (direction == Direction::Up) {
         bullet.move(Direction::Up, delta_time_seconds);
-    } else if (direction == Direction::Down
-        && bullet_position.y < max_world_coordinate) {
+    } else if (direction == Direction::Down) {
         bullet.move(Direction::Down, delta_time_seconds);
     }
 }
@@ -210,7 +204,7 @@ void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
 
 void update_bullet_status(Bullet& bullet) noexcept {
     WorldCoordinate bullet_position = bullet.get_position();
-    if (bullet_position.y < 0.0f) {
+    if (bullet_position.y <= 0.0f) {
         bullet.set_active_status(false);
     }
 }

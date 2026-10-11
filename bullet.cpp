@@ -17,8 +17,18 @@ void Bullet::move(
 ) noexcept {
     const float velocity = movement_speed * delta_time_seconds;
     switch(direction) {
-        case Direction::Up:   position.y -= velocity; break;
-        case Direction::Down: position.y += velocity; break;
+        case Direction::Up:
+            position.y -= velocity;
+            if (position.y < min_world_coordinate) {
+                position.y = min_world_coordinate;
+            }
+            break;
+        case Direction::Down:
+            position.y += velocity;
+            if (position.y > max_world_coordinate) {
+                position.y = max_world_coordinate;
+            }
+            break;
         case Direction::Left:  break;
         case Direction::Right: break;
     }
