@@ -1,4 +1,6 @@
 *.swp
 *.o
+*.obj
+*.exe
 main
 results.txt

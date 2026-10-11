@@ -22,7 +22,8 @@ constexpr std::uint8_t min_swarm_rows = 3u;
 /**
  * @brief The maximum number of rows in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_rows = max_world_coordinate / 4u;
+constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
+    max_world_coordinate / 4u);
 
 /**
  * @brief The minimum number of columns in the alien swarm.
@@ -32,7 +33,8 @@ constexpr std::uint8_t min_swarm_columns = 1u;
 /**
  * @brief The maximum number of columns in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_columns = max_world_coordinate / 4u;
+constexpr std::uint8_t max_swarm_columns = static_cast<std::uint8_t>(
+    max_world_coordinate / 4u);
 
 /**
  * @brief The total width of the world the swarm occupies.
@@ -72,11 +74,14 @@ void Swarm::initialize(
     assert(num_swarm_rows <= max_swarm_rows);
     assert(num_swarm_columns >= min_swarm_columns);
     assert(num_swarm_columns <= max_swarm_columns);
-    aliens.reserve(num_swarm_rows * num_swarm_columns);
+    aliens.reserve(
+        static_cast<std::size_t>(num_swarm_rows * num_swarm_columns));
 
     // Calculate sections
-    const std::uint8_t section_base = num_swarm_rows / min_swarm_rows;
-    const std::uint8_t section_remainder = num_swarm_rows % min_swarm_rows;
+    const std::uint8_t section_base = static_cast<std::uint8_t>(
+        num_swarm_rows / min_swarm_rows);
+    const std::uint8_t section_remainder = static_cast<std::uint8_t>(
+        num_swarm_rows % min_swarm_rows);
     std::uint8_t section = 0u;
     std::uint8_t section_rows_remaining = static_cast<std::uint8_t>(
         section_base + (section < section_remainder));

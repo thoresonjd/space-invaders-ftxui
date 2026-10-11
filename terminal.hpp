@@ -10,8 +10,10 @@
 #define TERMINAL_HPP
 
 #ifdef __linux__
-
 #include <termios.h>
+#elifdef _MSC_VER
+#include <windows.h>
+#endif
 
 /**
  * @brief Raw terminal state handler.
@@ -19,10 +21,26 @@
 class Terminal {
 private:
 
+#ifdef __linux__
+
     /**
      * @brief The original terminal attributes.
      */
     termios original_termios;
+
+#elifdef _MSC_VER
+
+    /**
+     * @brief The original terminal mode.
+     */
+    DWORD original_mode = 0;
+
+    /**
+     * @brief A handle to STDIN.
+     */
+    HANDLE stdin_handle;
+
+#endif
 
     /**
      * @brief Configure a raw terminal (no echo, noncanonical mode).
@@ -47,7 +65,5 @@ public:
     ~Terminal();
 
 };
-
-#endif // __linux__
 
 #endif // TERMINAL_HPP

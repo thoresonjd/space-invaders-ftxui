@@ -24,6 +24,8 @@
 #ifdef __linux__
 #include <poll.h>
 #include <unistd.h>
+#elifdef _MSC_VER
+#include <conio.h>
 #endif
 
 namespace {
@@ -148,8 +150,18 @@ Command read_keyboard_input() noexcept {
             }
         }
     }
-    return Command::None;
+#elifdef _MSC_VER
+    if (_kbhit()) {
+        char c = static_cast<char>(_getch());
+        switch (static_cast<char>(std::toupper(c))) {
+            case 'Q': return Command::Quit;
+            case 'A': return Command::MoveLeft;
+            case 'D': return Command::MoveRight;
+            default:  return Command::None;
+        }
+    }
 #endif
+    return Command::None;
 }
 
 void move_swarm(
@@ -201,7 +213,7 @@ void clear_screen() {
 }
 
 char alien_species_to_character(const Alien::Species species) noexcept {
-    char alien_character;
+    char alien_character = 0;
     switch (species) {
         case Alien::Species::Octopus: alien_character = 'O'; break;
         case Alien::Species::Crab:    alien_character = 'C'; break;
@@ -245,10 +257,8 @@ void render_border() {
 }
 
 void space_invaders() {
-#ifdef __linux__
     // Configure terminal for nonblocking input
     Terminal terminal;
-#endif
 
     // Initialize from file
     const std::filesystem::path config_file("config.txt");

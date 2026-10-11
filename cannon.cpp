@@ -20,10 +20,14 @@ constexpr float movement_speed = max_world_coordinate * 0.3f;
  * TEMP:
  * @brief The degree in which to magnify the movement speed.
  *
- * Currently, the input is solely based on STDCIN, so this is necessary to
+ * Currently, the input is solely based on STDIN, so this is necessary to
  * combat the key rate limiting (WSL).
  */
+#ifdef __linux__
 constexpr float movement_speed_magnifier = 250.0f;
+#elifdef _MSC_VER
+constexpr float movement_speed_magnifier = 10.0f;
+#endif
 
 } // anonymous namespace
 

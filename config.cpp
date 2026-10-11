@@ -65,12 +65,14 @@ constexpr std::uint8_t max_player_lives = 3u;
 /**
  * @brief The maximum number of rows in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_rows = max_world_coordinate / 4u;
+constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
+    max_world_coordinate / 4u);
 
 /**
  * @brief The maximum number of columns in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_cols = max_world_coordinate / 4u;
+constexpr std::uint8_t max_swarm_cols = static_cast<std::uint8_t>(
+    max_world_coordinate / 4u);
 
 /**
  * @brief Read raw configuration data from a file.
@@ -133,7 +135,7 @@ namespace {
 
 std::string read_raw_config(const std::filesystem::path& path) {
     const auto file_size = std::filesystem::file_size(path);
-    std::string    raw_config(file_size, '\0');
+    std::string raw_config(static_cast<std::size_t>(file_size), '\0');
     std::ifstream file(path);
     if (!file) {
         throw std::runtime_error("Failed to open file: " + path.string());
