@@ -122,6 +122,7 @@ void Swarm::initialize(
 void Swarm::move(
     const Direction direction, const float delta_time_seconds
 ) noexcept {
+    assert(delta_time_seconds > 0.0f);
     for (Alien& alien : aliens) {
         alien.move(direction, delta_time_seconds);
     }

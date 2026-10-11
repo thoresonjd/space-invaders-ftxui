@@ -10,9 +10,9 @@
 #include <cstdint>
 
 ScreenCoordinate world_to_screen(
-    const WorldCoordinate& world_coordinate,
-    const std::uint8_t& screen_width,
-    const std::uint8_t& screen_height
+    const WorldCoordinate world_coordinate,
+    const std::uint8_t screen_width,
+    const std::uint8_t screen_height
 ) {
     WorldCoordinate normalized = {
         .x = (world_coordinate.x - min_world_coordinate)

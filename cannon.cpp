@@ -8,6 +8,7 @@
 #include "cannon.hpp"
 #include "coordinate.hpp"
 #include "direction.hpp"
+#include <cassert>
 
 namespace {
 
@@ -38,6 +39,7 @@ Cannon::Cannon(
 void Cannon::move(
     const Direction direction, const float delta_time_seconds
 ) noexcept {
+    assert(delta_time_seconds > 0.0f);
     const float velocity =
         movement_speed * delta_time_seconds * movement_speed_magnifier;
     switch (direction) {

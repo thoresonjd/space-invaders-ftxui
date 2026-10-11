@@ -63,8 +63,8 @@ struct ScreenCoordinate {
  * @return The coordinate in screen space.
  */
 ScreenCoordinate world_to_screen(
-    const WorldCoordinate& world_coordinate,
-    const std::uint8_t& screen_width,
-    const std::uint8_t& screen_height);
+    const WorldCoordinate world_coordinate,
+    const std::uint8_t screen_width,
+    const std::uint8_t screen_height);
 
 #endif // COORDINATE_HPP

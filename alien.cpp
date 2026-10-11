@@ -8,6 +8,7 @@
 #include "alien.hpp"
 #include "coordinate.hpp"
 #include "direction.hpp"
+#include <cassert>
 
 namespace {
 
@@ -30,6 +31,7 @@ Alien::Alien(
 void Alien::move(
     const Direction direction, const float delta_time_seconds
 ) noexcept {
+    assert(delta_time_seconds > 0.0f);
     const float velocity = horizontal_movement_speed * delta_time_seconds;
     switch (direction) {
         case Direction::Left:  position.x -= velocity; break;
@@ -40,6 +42,7 @@ void Alien::move(
 }
 
 void Alien::descend() noexcept {
+    assert(vertical_drop > 0.0f);
     position.y += vertical_drop;
 }
 

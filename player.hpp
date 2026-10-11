@@ -37,7 +37,7 @@ private:
 public:
 
     /**
-     * @brief Construct a player object
+     * @brief Construct a player object.
      * @param[in] starting_lives The number of lives the player starts with.
      */
     explicit Player(const std::uint8_t starting_lives) noexcept;

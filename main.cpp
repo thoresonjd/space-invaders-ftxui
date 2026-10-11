@@ -63,31 +63,31 @@ enum class Command {
 
 /**
  * @brief Read keyboard input.
- * @return A command given py the player's keyboard input.
+ * @return A command given by the player's keyboard input.
  */
 Command read_keyboard_input() noexcept;
 
 /**
  * @brief Adjust the position of the alien swarm.
  * @param[in,out] swarm The swarm to move.
- * @param[in,out] direction The direction to move the swarm.
+ * @param[in] direction The direction to move the swarm.
  * @param[in] delta_time_seconds The seconds that it takes to move the swarm.
  */
 void move_swarm(
     Swarm& swarm,
-    const Direction& direction,
-    const float& delta_time_seconds) noexcept;
+    const Direction direction,
+    const float delta_time_seconds) noexcept;
 
 /**
- * @brief Adjust the position of the cannon
+ * @brief Adjust the position of the cannon.
  * @param[in,out] cannon The cannon to move.
- * @param[in,out] direction The direction to move the cannon.
+ * @param[in] direction The direction to move the cannon.
  * @param[in] delta_time_seconds The seconds that it takes to move the cannon.
  */
 void move_cannon(
     Cannon& cannon,
-    const Direction& direction,
-    const float& delta_time_seconds) noexcept;
+    const Direction direction,
+    const float delta_time_seconds) noexcept;
 
 /**
  * @brief Adjust the position of a bullet.
@@ -121,9 +121,24 @@ void update_bullet_status(Bullet& bullet) noexcept;
 void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept;
 
 /**
+ * @brief Determine whether the invading alien swarm has reached the bottom of
+ *        the world/screen.
+ * @param[in] swarm The alien swarm.
+ * @return True if the alien swarm has reached the bottom, false otherwise.
+ */
+bool has_swarm_reached_bottom(const Swarm& swarm) noexcept;
+
+/**
  * @brief Clear the terminal window.
  */
 void clear_screen();
+
+/**
+ * @brief Convert an alien species to character representation.
+ * @param[in] species The type of alien/the alien species.
+ * @return The single character representing the alien.
+ */
+char alien_species_to_character(const Alien::Species species) noexcept;
 
 /**
  * @brief Render the alien swarm.
@@ -200,8 +215,8 @@ Command read_keyboard_input() noexcept {
 
 void move_swarm(
     Swarm& swarm,
-    const Direction& direction,
-    const float& delta_time_seconds
+    const Direction direction,
+    const float delta_time_seconds
 ) noexcept {
     WorldCoordinate topleft_position = swarm.get_topleft_position();
     WorldCoordinate bottomright_position = swarm.get_bottomright_position();
@@ -214,8 +229,8 @@ void move_swarm(
 
 void move_cannon(
     Cannon& cannon,
-    const Direction& direction,
-    const float& delta_time_seconds
+    const Direction direction,
+    const float delta_time_seconds
 ) noexcept {
     WorldCoordinate cannon_position = cannon.get_position();
     if (direction == Direction::Left
@@ -260,6 +275,10 @@ void update_bullet_status(Bullet& bullet) noexcept {
 }
 
 void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept {
+    assert(position.x >= min_world_coordinate);
+    assert(position.x <= max_world_coordinate);
+    assert(position.y >= min_world_coordinate);
+    assert(position.y <= max_world_coordinate);
     bullet.set_position(position);
     bullet.set_active_status(true);
 }
@@ -303,7 +322,9 @@ void render_cannon(const Cannon& cannon) {
     WorldCoordinate cannon_world = cannon.get_position();
     ScreenCoordinate cannon_screen =
         world_to_screen(cannon_world, screen_width, screen_height);
-    std::println("\x1b[{};{}HP", cannon_screen.y + 1u, cannon_screen.x + 1u);
+    const char cannon_character = 'P'; // P for "Player"
+    std::print("\x1b[{};{}H{}",
+        cannon_screen.y + 1u, cannon_screen.x + 1u, cannon_character);
 }
 
 void render_bullet(const Bullet& bullet) {
@@ -313,17 +334,20 @@ void render_bullet(const Bullet& bullet) {
     WorldCoordinate bullet_world = bullet.get_position();
     ScreenCoordinate bullet_screen =
         world_to_screen(bullet_world, screen_width, screen_height);
-    std::println("\x1b[{};{}H|", bullet_screen.y + 1u, bullet_screen.x + 1u);
+    const char bullet_character = '|';
+    std::print("\x1b[{};{}H{}",
+        bullet_screen.y + 1u, bullet_screen.x + 1u, bullet_character);
 }
 
 void render_border() {
+    const char border_character = '#';
     // Bottom wall
     for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
-        std::print("\x1b[{};{}H#", screen_height + 2u, i);
+        std::print("\x1b[{};{}H{}", screen_height + 2u, i, border_character);
     }
     // Right wall
     for (std::uint8_t i = 1u; i <= screen_height + 1u; i++) {
-        std::print("\x1b[{};{}H#", i, screen_width + 1u);
+        std::print("\x1b[{};{}H{}", i, screen_width + 1u, border_character);
     }
 }
 
@@ -382,6 +406,7 @@ void space_invaders() {
         render_swarm(swarm);
         render_cannon(cannon);
         render_bullet(cannon_bullet);
+        std::println(); // flush buffer so previous print calls render
     }
 
     // Output results to file
