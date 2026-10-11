@@ -9,6 +9,7 @@ OBJ_EXT = o
 PROGRAM = main
 OBJECTS = \
 	alien.$(OBJ_EXT) \
+	bullet.$(OBJ_EXT) \
 	cannon.$(OBJ_EXT) \
 	config.$(OBJ_EXT) \
 	coordinate.$(OBJ_EXT) \

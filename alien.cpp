@@ -34,6 +34,8 @@ void Alien::move(
     switch (direction) {
         case Direction::Left:  position.x -= velocity; break;
         case Direction::Right: position.x += velocity; break;
+        case Direction::Up:   break;
+        case Direction::Down: break;
     }
 }
 

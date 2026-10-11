@@ -6,6 +6,7 @@
  */
 
 #include "alien.hpp"
+#include "bullet.hpp"
 #include "cannon.hpp"
 #include "config.hpp"
 #include "coordinate.hpp"
@@ -56,7 +57,8 @@ enum class Command {
     None,
     Quit,
     MoveLeft,
-    MoveRight
+    MoveRight,
+    FireBullet
 };
 
 /**
@@ -88,11 +90,35 @@ void move_cannon(
     const float& delta_time_seconds) noexcept;
 
 /**
+ * @brief Adjust the position of a bullet.
+ * @param[in,out] bullet The bullet to move.
+ * @param[in] direction The direction in which to move the bullet.
+ * @[aram[in] delta_time_seconds The seconds that it takes to move the bullet.
+ */
+void move_bullet(
+    Bullet& bullet,
+    const Direction direction,
+    const float delta_time_seconds) noexcept;
+
+/**
  * @brief Change the alien swarm's direction of travel.
  * @param[in] swarm The alien swarm.
  * @param[in,out] direction The swarm's direction of travel.
  */
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept;
+
+/**
+ * @brief Update the status of a bullet.
+ * @param[in,out] bullet The bullet to update the status of.
+ */
+void update_bullet_status(Bullet& bullet) noexcept;
+
+/**
+ * @brief Fire a bullet
+ * @param[in,out] bullet The bullet to fire.
+ * @param[in] position The position in which the bullet is fired from.
+ */
+void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept;
 
 /**
  * @brief Clear the terminal window.
@@ -110,6 +136,12 @@ void render_swarm(const Swarm& swarm);
  * @param[in] cannon The cannon to render.
  */
 void render_cannon(const Cannon& cannon);
+
+/**
+ * @brief Render a bullet.
+ * @param[in] bullet The bullet to render.
+ */
+void render_bullet(const Bullet& bullet);
 
 /**
  * @brief Render a border around the screen.
@@ -146,6 +178,7 @@ Command read_keyboard_input() noexcept {
                 case 'Q': return Command::Quit;
                 case 'A': return Command::MoveLeft;
                 case 'D': return Command::MoveRight;
+                case ' ': return Command::FireBullet;
                 default:  return Command::None;
             }
         }
@@ -157,6 +190,7 @@ Command read_keyboard_input() noexcept {
             case 'Q': return Command::Quit;
             case 'A': return Command::MoveLeft;
             case 'D': return Command::MoveRight;
+            case ' ': return Command::FireBullet;
             default:  return Command::None;
         }
     }
@@ -193,6 +227,21 @@ void move_cannon(
     }
 }
 
+void move_bullet(
+    Bullet& bullet,
+    const Direction direction,
+    const float delta_time_seconds
+) noexcept {
+    WorldCoordinate bullet_position = bullet.get_position();
+    if (direction == Direction::Up
+        && bullet_position.y > min_world_coordinate) {
+        bullet.move(Direction::Up, delta_time_seconds);
+    } else if (direction == Direction::Down
+        && bullet_position.y < max_world_coordinate) {
+        bullet.move(Direction::Down, delta_time_seconds);
+    }
+}
+
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
     WorldCoordinate topleft_position = swarm.get_topleft_position();
     WorldCoordinate bottomright_position = swarm.get_bottomright_position();
@@ -201,6 +250,18 @@ void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
     } else if (topleft_position.x <= min_world_coordinate) {
         direction = Direction::Right;
     }
+}
+
+void update_bullet_status(Bullet& bullet) noexcept {
+    WorldCoordinate bullet_position = bullet.get_position();
+    if (bullet_position.y < 0.0f) {
+        bullet.set_active_status(false);
+    }
+}
+
+void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept {
+    bullet.set_position(position);
+    bullet.set_active_status(true);
 }
 
 bool has_swarm_reached_bottom(const Swarm& swarm) noexcept {
@@ -245,6 +306,16 @@ void render_cannon(const Cannon& cannon) {
     std::println("\x1b[{};{}HP", cannon_screen.y + 1u, cannon_screen.x + 1u);
 }
 
+void render_bullet(const Bullet& bullet) {
+    if (!bullet.is_active()) {
+        return;
+    }
+    WorldCoordinate bullet_world = bullet.get_position();
+    ScreenCoordinate bullet_screen =
+        world_to_screen(bullet_world, screen_width, screen_height);
+    std::println("\x1b[{};{}H|", bullet_screen.y + 1u, bullet_screen.x + 1u);
+}
+
 void render_border() {
     // Bottom wall
     for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
@@ -267,6 +338,7 @@ void space_invaders() {
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Direction swarm_direction = Direction::Right;
     Cannon cannon(cannon_starting_position);
+    Bullet cannon_bullet(Bullet::Category::Cannon);
 
     // Game loop
     using time_point = std::chrono::time_point<std::chrono::steady_clock>;
@@ -289,11 +361,16 @@ void space_invaders() {
 
         // Process data
         move_swarm(swarm, swarm_direction, delta_time_seconds);
+        move_bullet(cannon_bullet, Direction::Up, delta_time_seconds);
         if (command == Command::MoveLeft) {
             move_cannon(cannon, Direction::Left, delta_time_seconds);
         } else if (command == Command::MoveRight) {
             move_cannon(cannon, Direction::Right, delta_time_seconds);
+        } else if (command == Command::FireBullet
+            && !cannon_bullet.is_active()) {
+            fire_bullet(cannon_bullet, cannon.get_position());
         }
+        update_bullet_status(cannon_bullet);
         update_swarm_direction(swarm, swarm_direction);
         if (!is_game_over && has_swarm_reached_bottom(swarm)) {
             is_game_over = true;
@@ -304,6 +381,7 @@ void space_invaders() {
         render_border();
         render_swarm(swarm);
         render_cannon(cannon);
+        render_bullet(cannon_bullet);
     }
 
     // Output results to file
