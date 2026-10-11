@@ -16,18 +16,9 @@
 #include "swarm.hpp"
 #include "terminal.hpp"
 #include <cassert>
-#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <print>
-
-// For nonblocking input
-#ifdef __linux__
-#include <poll.h>
-#include <unistd.h>
-#elifdef _MSC_VER
-#include <conio.h>
-#endif
 
 namespace {
 
@@ -48,24 +39,6 @@ constexpr WorldCoordinate cannon_starting_position = {
     .x = max_world_coordinate * 0.5f, // horizontally at the middle
     .y = max_world_coordinate * 0.95f // vertically 5% up from the bottom
 };
-
-/**
- * @brief Enumeration of all possible commands that can be given by the player
- *        via keyboard input.
- */
-enum class Command {
-    None,
-    Quit,
-    MoveLeft,
-    MoveRight,
-    FireBullet
-};
-
-/**
- * @brief Read keyboard input.
- * @return A command given by the player's keyboard input.
- */
-Command read_keyboard_input() noexcept;
 
 /**
  * @brief Adjust the position of the alien swarm.
@@ -180,38 +153,6 @@ int main() {
 }
 
 namespace {
-
-Command read_keyboard_input() noexcept {
-#ifdef __linux__
-    pollfd fds;
-    fds.fd = STDIN_FILENO;
-    fds.events = POLLIN;
-    if (poll(&fds, 1, 0) > 0) {
-        char c;
-        if (read(STDIN_FILENO, &c, 1) > -1) {
-            switch (static_cast<char>(std::toupper(c))) {
-                case 'Q': return Command::Quit;
-                case 'A': return Command::MoveLeft;
-                case 'D': return Command::MoveRight;
-                case ' ': return Command::FireBullet;
-                default:  return Command::None;
-            }
-        }
-    }
-#elifdef _MSC_VER
-    if (_kbhit()) {
-        char c = static_cast<char>(_getch());
-        switch (static_cast<char>(std::toupper(c))) {
-            case 'Q': return Command::Quit;
-            case 'A': return Command::MoveLeft;
-            case 'D': return Command::MoveRight;
-            case ' ': return Command::FireBullet;
-            default:  return Command::None;
-        }
-    }
-#endif
-    return Command::None;
-}
 
 void move_swarm(
     Swarm& swarm,
@@ -378,19 +319,19 @@ void space_invaders() {
         last_frame = current_frame;
 
         // Check for input in a non-blocking manner
-        Command command = read_keyboard_input();
-        if (command == Command::Quit) {
+        Terminal::Action action = terminal.read_keyboard_input();
+        if (action == Terminal::Action::Quit) {
             is_game_over = true;
         }
 
         // Process data
         move_swarm(swarm, swarm_direction, delta_time_seconds);
         move_bullet(cannon_bullet, Direction::Up, delta_time_seconds);
-        if (command == Command::MoveLeft) {
+        if (action == Terminal::Action::MoveLeft) {
             move_cannon(cannon, Direction::Left, delta_time_seconds);
-        } else if (command == Command::MoveRight) {
+        } else if (action == Terminal::Action::MoveRight) {
             move_cannon(cannon, Direction::Right, delta_time_seconds);
-        } else if (command == Command::FireBullet
+        } else if (action == Terminal::Action::FireBullet
             && !cannon_bullet.is_active()) {
             fire_bullet(cannon_bullet, cannon.get_position());
         }

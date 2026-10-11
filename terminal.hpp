@@ -19,6 +19,20 @@
  * @brief Raw terminal state handler.
  */
 class Terminal {
+public:
+
+    /**
+     * @brief Enumeration of all possible actions that can be given by the
+     *        player via keyboard input.
+     */
+    enum class Action {
+        None,
+        Quit,
+        MoveLeft,
+        MoveRight,
+        FireBullet
+    };
+
 private:
 
 #ifdef __linux__
@@ -52,6 +66,13 @@ private:
      */
     void set_terminal_original() noexcept;
 
+    /**
+     * @brief Convert an ASCII character to an Action type.
+     * @param[in] character The ASCII charcter to convert.
+     * @return The corresponding action or "None" if nothing corresponds.
+     */
+    Action character_to_action(const char character) const noexcept;
+
 public:
 
     /**
@@ -63,6 +84,12 @@ public:
      * @brief Destroy a Terminal object; reset the terminal.
       */
     ~Terminal();
+
+    /**
+     * @brief Read keyboard input.
+     * @return An action given by the player's keyboard input.
+     */
+    Action read_keyboard_input() noexcept;
 
 };
 
