@@ -16,32 +16,32 @@ namespace {
 /**
  * @brief The output file header; the name of the game.
  */
-constexpr std::string output_header = "Space Invaders";
+const std::string output_header = "Space Invaders";
 
 /**
  * @brief The label for the output date.
  */
-constexpr std::string date_label = "Date";
+const std::string date_label = "Date";
 
 /**
  * @brief The label for the output elapsed time.
  */
-constexpr std::string elapsed_time_label = "Time Elapsed";
+const std::string elapsed_time_label = "Time Elapsed";
 
 /**
  * @brief The label for the units the elapsed time is measured in.
  */
-constexpr std::string time_units_label = "seconds";
+const std::string time_units_label = "seconds";
 
 /**
  * @brief The label for the output player score.
  */
-constexpr std::string player_score_label = "Score";
+const std::string player_score_label = "Score";
 
 /**
  * @brief The label for the output number of rounds cleared by the player.
  */
-constexpr std::string player_rounds_cleared_label = "Rounds Cleared";
+const std::string player_rounds_cleared_label = "Rounds Cleared";
 
 /**
  * @brief The label for the output number of aliens eliminated by the player.

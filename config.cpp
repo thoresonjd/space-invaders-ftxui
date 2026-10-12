@@ -21,7 +21,7 @@ namespace {
 /**
  * @brief The line at the start of a Space Invaders config file.
  */
-constexpr std::string config_file_header = "SpaceInvaders";
+const std::string config_file_header = "SpaceInvaders";
 
 /**
  * @brief The total number of required configuration key-value pairs.
@@ -31,22 +31,22 @@ constexpr std::uint8_t num_required_pairs = 3u;
 /**
  * @brief THe string representing the number of starting lives the player has.
  */
-constexpr std::string player_lives_key = "playerLives";
+const std::string player_lives_key = "playerLives";
 
 /**
  * @brief The string representing the number of rows in the alien swarm.
  */
-constexpr std::string swarm_rows_key = "swarmRows";
+const std::string swarm_rows_key = "swarmRows";
 
 /*
  * @brief The string representing the number of columns in the alien swarm.
  */
-constexpr std::string swarm_cols_key = "swarmCols";
+const std::string swarm_cols_key = "swarmCols";
 
 /**
  * @brief The list of required configuration keys.
  */
-constexpr std::array<std::string, num_required_pairs> required_keys = {
+const std::array<std::string, num_required_pairs> required_keys = {
     player_lives_key,
     swarm_rows_key,
     swarm_cols_key
