@@ -245,8 +245,10 @@ void render_cannon(const Cannon& cannon) {
     ScreenCoordinate cannon_screen =
         world_to_screen(cannon_world, screen_width, screen_height);
     const char cannon_character = 'P'; // P for "Player"
+    const std::uint8_t cannon_row = cannon_screen.y + 1u;
+    const std::uint8_t cannon_col = cannon_screen.x + 1u;
     std::print("\x1b[{};{}H{}",
-        cannon_screen.y + 1u, cannon_screen.x + 1u, cannon_character);
+        cannon_row, cannon_col, cannon_character);
 }
 
 void render_bullet(const Bullet& bullet) {
@@ -257,19 +259,23 @@ void render_bullet(const Bullet& bullet) {
     ScreenCoordinate bullet_screen =
         world_to_screen(bullet_world, screen_width, screen_height);
     const char bullet_character = '|';
+    const std::uint8_t bullet_row = bullet_screen.y + 1u;
+    const std::uint8_t bullet_col = bullet_screen.x + 1u;
     std::print("\x1b[{};{}H{}",
-        bullet_screen.y + 1u, bullet_screen.x + 1u, bullet_character);
+        bullet_row, bullet_col, bullet_character);
 }
 
 void render_border() {
     const char border_character = '#';
+    const std::uint8_t bottom_row = screen_height + 2u;
+    const std::uint8_t rightmost_col = screen_width + 1u;
     // Bottom wall
     for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
-        std::print("\x1b[{};{}H{}", screen_height + 2u, i, border_character);
+        std::print("\x1b[{};{}H{}", bottom_row, i, border_character);
     }
     // Right wall
     for (std::uint8_t i = 1u; i <= screen_height + 1u; i++) {
-        std::print("\x1b[{};{}H{}", i, screen_width + 1u, border_character);
+        std::print("\x1b[{};{}H{}", i, rightmost_col, border_character);
     }
 }
 
@@ -335,7 +341,8 @@ void space_invaders() {
     // Output results to file
     // TEMP: artificially inflate player's score,
     //       rounds completed, aliens eliminated
-    player.update_score(100u);
+    const std::uint8_t new_player_score = 100u;
+    player.update_score(new_player_score);
     player.update_rounds_cleared();
     player.update_aliens_eliminated();
     const std::filesystem::path output_file("results.txt");
