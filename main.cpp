@@ -81,12 +81,6 @@ void move_bullet(
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept;
 
 /**
- * @brief Update the status of a bullet.
- * @param[in,out] bullet The bullet to update the status of.
- */
-void update_bullet_status(Bullet& bullet) noexcept;
-
-/**
  * @brief Fire a bullet
  * @param[in,out] bullet The bullet to fire.
  * @param[in] position The position in which the bullet is fired from.
@@ -202,13 +196,6 @@ void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
     }
 }
 
-void update_bullet_status(Bullet& bullet) noexcept {
-    WorldCoordinate bullet_position = bullet.get_position();
-    if (bullet_position.y <= 0.0f) {
-        bullet.set_active_status(false);
-    }
-}
-
 void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept {
     assert(position.x >= min_world_coordinate);
     assert(position.x <= max_world_coordinate);
@@ -320,7 +307,9 @@ void space_invaders() {
 
         // Process data
         move_swarm(swarm, swarm_direction, delta_time_seconds);
-        move_bullet(cannon_bullet, Direction::Up, delta_time_seconds);
+        if (cannon_bullet.is_active()) {
+            move_bullet(cannon_bullet, Direction::Up, delta_time_seconds);
+        }
         if (action == Terminal::Action::MoveLeft) {
             move_cannon(cannon, Direction::Left, delta_time_seconds);
         } else if (action == Terminal::Action::MoveRight) {
@@ -329,7 +318,6 @@ void space_invaders() {
             && !cannon_bullet.is_active()) {
             fire_bullet(cannon_bullet, cannon.get_position());
         }
-        update_bullet_status(cannon_bullet);
         update_swarm_direction(swarm, swarm_direction);
         if (!is_game_over && has_swarm_reached_bottom(swarm)) {
             is_game_over = true;

@@ -21,12 +21,14 @@ void Bullet::move(
             position.y -= velocity;
             if (position.y < min_world_coordinate) {
                 position.y = min_world_coordinate;
+                set_active_status(false);
             }
             break;
         case Direction::Down:
             position.y += velocity;
             if (position.y > max_world_coordinate) {
                 position.y = max_world_coordinate;
+                set_active_status(false);
             }
             break;
         case Direction::Left:  break;
