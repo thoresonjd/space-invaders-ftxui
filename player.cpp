@@ -12,10 +12,6 @@ Player::Player(
     const std::uint8_t starting_lives
 ) noexcept : lives(starting_lives) {};
 
-std::uint8_t Player::get_remaining_lives() const noexcept {
-    return lives;
-}
-
 void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score == max_player_score) {
         return;
@@ -45,3 +41,8 @@ std::uint32_t Player::get_rounds_cleared() const noexcept {
 std::uint32_t Player::get_aliens_eliminated() const noexcept {
     return aliens_eliminated;
 }
+
+std::uint8_t Player::get_remaining_lives() const noexcept {
+    return lives;
+}
+
