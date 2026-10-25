@@ -63,16 +63,40 @@ constexpr char key_value_delimiter = '=';
 constexpr std::uint8_t max_player_lives = 3u;
 
 /**
+ * @brief The default number of lives the player has.
+ */
+constexpr std::uint8_t default_player_lives = max_player_lives;
+
+/**
  * @brief The maximum number of rows in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
     max_world_coordinate / 4u);
 
 /**
+ * @brief The default number of rows in the alien swarm.
+ */
+constexpr std::uint8_t default_swarm_rows = 5u;
+
+/**
  * @brief The maximum number of columns in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_cols = static_cast<std::uint8_t>(
     max_world_coordinate / 4u);
+
+/**
+ * @brief The default number of columns in the alien swarm.
+ */
+constexpr std::uint8_t default_swarm_cols = 11u;
+
+/**
+ * @brief The default Space Invaders configuration.
+ */
+constexpr SpaceInvadersConfig default_config = {
+    .num_player_lives = default_player_lives,
+    .num_swarm_rows = default_swarm_rows,
+    .num_swarm_cols = default_swarm_cols
+};
 
 /**
  * @brief Read raw configuration data from a file.
@@ -108,26 +132,23 @@ std::uint8_t parse_uint8_from_config(
     const std::string& raw_value,
     const std::uint8_t max_value);
 
+/**
+ * @brief Parse the Space Invaders configuration from a file.
+ * @param[in] path The configuration file path.
+ * @return The structure containing the parsed configuration data.
+ */
+SpaceInvadersConfig parse_config_from_file(
+    const std::filesystem::path& path);
+
 } // anonymous namespace
 
-SpaceInvadersConfig parse_config_from_file(const std::filesystem::path& path) {
-    std::string raw_config = read_raw_config(path);
-    std::unordered_map<std::string, std::string> raw_parsed_config =
-        parse_raw_config(raw_config);
-    validate_raw_parsed_config(raw_parsed_config);
-    SpaceInvadersConfig config = {};
-    config.num_player_lives = parse_uint8_from_config(
-        player_lives_key,
-        raw_parsed_config[player_lives_key],
-        max_player_lives);
-    config.num_swarm_rows = parse_uint8_from_config(
-        swarm_rows_key,
-        raw_parsed_config[swarm_rows_key],
-        max_swarm_rows);
-    config.num_swarm_cols = parse_uint8_from_config(
-        swarm_cols_key,
-        raw_parsed_config[swarm_cols_key],
-        max_swarm_cols);
+SpaceInvadersConfig parse_config(const std::filesystem::path& path) {
+    SpaceInvadersConfig config;
+    try {
+        config = parse_config_from_file(path);
+    } catch (...) {
+        config = default_config;
+    }
     return config;
 }
 
@@ -205,6 +226,29 @@ std::uint8_t parse_uint8_from_config(
             + "\": " + raw_value);
     }
     return static_cast<std::uint8_t>(parsed_value);
+}
+
+SpaceInvadersConfig parse_config_from_file(
+    const std::filesystem::path& path
+) {
+    std::string raw_config = read_raw_config(path);
+    std::unordered_map<std::string, std::string> raw_parsed_config =
+        parse_raw_config(raw_config);
+    validate_raw_parsed_config(raw_parsed_config);
+    SpaceInvadersConfig config = {};
+    config.num_player_lives = parse_uint8_from_config(
+        player_lives_key,
+        raw_parsed_config[player_lives_key],
+        max_player_lives);
+    config.num_swarm_rows = parse_uint8_from_config(
+        swarm_rows_key,
+        raw_parsed_config[swarm_rows_key],
+        max_swarm_rows);
+    config.num_swarm_cols = parse_uint8_from_config(
+        swarm_cols_key,
+        raw_parsed_config[swarm_cols_key],
+        max_swarm_cols);
+    return config;
 }
 
 } // anonymous namespace

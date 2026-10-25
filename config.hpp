@@ -35,9 +35,13 @@ struct SpaceInvadersConfig {
 
 /**
  * @brief Parse the Space Invaders configuration from a file.
+ *
+ * If the configuration file is invalid in any way, a default configuration is
+ * used instead.
+ *
  * @param[in] path The configuration file path.
  * @return The structure containing the parsed configuration data.
  */
-SpaceInvadersConfig parse_config_from_file(const std::filesystem::path& path);
+SpaceInvadersConfig parse_config(const std::filesystem::path& path);
 
 #endif // CONFIG_HPP

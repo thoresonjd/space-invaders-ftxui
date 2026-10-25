@@ -1,4 +1,4 @@
 SpaceInvaders
 playerLives=3
 swarmRows=5
-swarmCols=10
+swarmCols=11

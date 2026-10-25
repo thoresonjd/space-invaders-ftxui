@@ -285,7 +285,7 @@ void space_invaders() {
 
     // Initialize from file
     const std::filesystem::path config_file("config.txt");
-    SpaceInvadersConfig config = parse_config_from_file(config_file);
+    SpaceInvadersConfig config = parse_config(config_file);
     Player player(config.num_player_lives);
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Direction swarm_direction = Direction::Right;
