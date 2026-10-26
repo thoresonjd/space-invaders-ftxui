@@ -12,6 +12,11 @@
 Bullet::Bullet(const Category bullet_category) noexcept
     : category(bullet_category) {}
 
+void Bullet::fire(const WorldCoordinate starting_position) noexcept {
+    set_position(starting_position);
+    set_active_status(true);
+}
+
 void Bullet::move(
     const Direction direction, const float delta_time_seconds
 ) noexcept {
@@ -36,14 +41,6 @@ void Bullet::move(
     }
 }
 
-void Bullet::set_position(const WorldCoordinate starting_position) noexcept {
-    position = starting_position;
-}
-
-void Bullet::set_active_status(const bool is_active) noexcept {
-    is_in_flight = is_active;
-}
-
 bool Bullet::is_active() const noexcept {
     return is_in_flight;
 }
@@ -54,4 +51,12 @@ Bullet::Category Bullet::get_category() const noexcept {
 
 WorldCoordinate Bullet::get_position() const noexcept {
     return position;
+}
+
+void Bullet::set_position(const WorldCoordinate new_position) noexcept {
+    position = new_position;
+}
+
+void Bullet::set_active_status(const bool is_active) noexcept {
+    is_in_flight = is_active;
 }

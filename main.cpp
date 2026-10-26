@@ -14,10 +14,12 @@
 #include "player.hpp"
 #include "result.hpp"
 #include "swarm.hpp"
-#include "terminal.hpp"
+#include <ftxui/ftxui.hpp>
 #include <cassert>
+#include <cctype>
 #include <chrono>
 #include <cstdint>
+#include <exception>
 #include <print>
 
 namespace {
@@ -31,6 +33,16 @@ constexpr std::uint8_t screen_width = 60u;
  * @brief The height of the game grid.
  */
 constexpr std::uint8_t screen_height = 20u;
+
+/**
+ * @brief The horizontal multiplier to plot coordinates to the rendered canvas.
+ */
+constexpr std::uint8_t canvas_width_scalar = 2u;
+
+/**
+ * @brief The vertical multiplier to plot coordinates to the rendered canvas.
+ */
+constexpr std::uint8_t canvas_height_scalar = 4u;
 
 /**
  * @brief The starting position of the cannon.
@@ -48,17 +60,6 @@ constexpr WorldCoordinate cannon_starting_position = {
  */
 void move_swarm(
     Swarm& swarm,
-    const Direction direction,
-    const float delta_time_seconds) noexcept;
-
-/**
- * @brief Adjust the position of the cannon.
- * @param[in,out] cannon The cannon to move.
- * @param[in] direction The direction to move the cannon.
- * @param[in] delta_time_seconds The seconds that it takes to move the cannon.
- */
-void move_cannon(
-    Cannon& cannon,
     const Direction direction,
     const float delta_time_seconds) noexcept;
 
@@ -81,24 +82,12 @@ void move_bullet(
 void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept;
 
 /**
- * @brief Fire a bullet
- * @param[in,out] bullet The bullet to fire.
- * @param[in] position The position in which the bullet is fired from.
- */
-void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept;
-
-/**
  * @brief Determine whether the invading alien swarm has reached the bottom of
  *        the world/screen.
  * @param[in] swarm The alien swarm.
  * @return True if the alien swarm has reached the bottom, false otherwise.
  */
 bool has_swarm_reached_bottom(const Swarm& swarm) noexcept;
-
-/**
- * @brief Clear the terminal window.
- */
-void clear_screen();
 
 /**
  * @brief Convert an alien species to character representation.
@@ -109,26 +98,50 @@ char alien_species_to_character(const Alien::Species species) noexcept;
 
 /**
  * @brief Render the alien swarm.
+ * @param[in] canvas The canvas to render to.
  * @param[in] swarm The swarm to render.
  */
-void render_swarm(const Swarm& swarm);
+void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm);
 
 /**
  * @brief Render the cannon.
+ * @param[in] canvas The canvas to render to.
  * @param[in] cannon The cannon to render.
  */
-void render_cannon(const Cannon& cannon);
+void render_cannon(ftxui::Canvas& canvas, const Cannon& cannon);
 
 /**
  * @brief Render a bullet.
+ * @param[in] canvas The canvas to render to.
  * @param[in] bullet The bullet to render.
  */
-void render_bullet(const Bullet& bullet);
+void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
 
 /**
- * @brief Render a border around the screen.
+ * @brief Render the game scene.
+ * @param[in] swarm The alien swarm.
+ * @param[in] cannon The cannon.
+ * @param[in] cannon_bullet The bullet fired by the cannon.
+ * @return An FTXUI element representing the scene.
  */
-void render_border();
+ftxui::Element render_scene(
+    const Swarm& swarm, const Cannon& cannon, const Bullet& cannon_bullet);
+
+/**
+ * @brief Initializes FTXUI event/input handling.
+ * @param[in,out] app An FTXUI application.
+ * @param[in,out] component An FTXUI component.
+ * @param[in,out] cannon The cannon.
+ * @param[in,out] cannon_bullet The bullet fired by the cannon.
+ * @param[in] delta_time_seconds The time elapsed between the current frame
+ *            and the last frame in seconds.
+ */
+void init_event_handling(
+    ftxui::ScreenInteractive& app,
+    ftxui::Component& component,
+    Cannon& cannon,
+    Bullet& cannon_bullet,
+    const float& delta_time_seconds);
 
 /**
  * @brief Run the Space Invaders game.
@@ -162,18 +175,6 @@ void move_swarm(
     swarm.move(direction, delta_time_seconds);
 }
 
-void move_cannon(
-    Cannon& cannon,
-    const Direction direction,
-    const float delta_time_seconds
-) noexcept {
-    if (direction == Direction::Left) {
-        cannon.move(Direction::Left, delta_time_seconds);
-    } else if (direction == Direction::Right) {
-        cannon.move(Direction::Right, delta_time_seconds);
-    }
-}
-
 void move_bullet(
     Bullet& bullet,
     const Direction direction,
@@ -196,22 +197,9 @@ void update_swarm_direction(const Swarm& swarm, Direction& direction) noexcept {
     }
 }
 
-void fire_bullet(Bullet& bullet, const WorldCoordinate position) noexcept {
-    assert(position.x >= min_world_coordinate);
-    assert(position.x <= max_world_coordinate);
-    assert(position.y >= min_world_coordinate);
-    assert(position.y <= max_world_coordinate);
-    bullet.set_position(position);
-    bullet.set_active_status(true);
-}
-
 bool has_swarm_reached_bottom(const Swarm& swarm) noexcept {
     WorldCoordinate bottomright_position = swarm.get_bottomright_position();
     return bottomright_position.y >= max_world_coordinate;
-}
-
-void clear_screen() {
-    std::print("\x1b[2J\x1b[H");
 }
 
 char alien_species_to_character(const Alien::Species species) noexcept {
@@ -224,7 +212,9 @@ char alien_species_to_character(const Alien::Species species) noexcept {
     return alien_character;
 }
 
-void render_swarm(const Swarm& swarm) {
+void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
+    ftxui::Cell cell;
+    cell.foreground_color = ftxui::Color::Red;
     const std::uint8_t num_rows = swarm.get_rows();
     const std::uint8_t num_columns = swarm.get_columns();
     for (std::uint8_t row = 0u; row < num_rows; row++) {
@@ -233,56 +223,105 @@ void render_swarm(const Swarm& swarm) {
             ScreenCoordinate alien_screen =
                 world_to_screen(alien_world, screen_width, screen_height);
             Alien::Species alien_species = swarm.get_alien_species(row, col);
-            char alien_character = alien_species_to_character(alien_species);
-            std::print("\x1b[{};{}H{}",
-                alien_screen.y + 1u, alien_screen.x + 1u, alien_character);
+            cell.character = alien_species_to_character(alien_species);
+            canvas.DrawCell(
+                alien_screen.x * canvas_width_scalar,
+                alien_screen.y * canvas_height_scalar,
+                cell);
         }
     }
 }
 
-void render_cannon(const Cannon& cannon) {
+void render_cannon(ftxui::Canvas& canvas, const Cannon& cannon) {
+    ftxui::Cell cell;
+    cell.foreground_color = ftxui::Color::Green;
+    cell.character = 'P';
     WorldCoordinate cannon_world = cannon.get_position();
     ScreenCoordinate cannon_screen =
         world_to_screen(cannon_world, screen_width, screen_height);
-    const char cannon_character = 'P'; // P for "Player"
-    const std::uint8_t cannon_row = cannon_screen.y + 1u;
-    const std::uint8_t cannon_col = cannon_screen.x + 1u;
-    std::print("\x1b[{};{}H{}",
-        cannon_row, cannon_col, cannon_character);
+    canvas.DrawCell(
+        cannon_screen.x * canvas_width_scalar,
+        cannon_screen.y * canvas_height_scalar,
+        cell);
 }
 
-void render_bullet(const Bullet& bullet) {
-    if (!bullet.is_active()) {
-        return;
-    }
+void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
+    ftxui::Cell cell;
+    cell.foreground_color = ftxui::Color::Blue;
+    cell.character = '|';
     WorldCoordinate bullet_world = bullet.get_position();
     ScreenCoordinate bullet_screen =
         world_to_screen(bullet_world, screen_width, screen_height);
-    const char bullet_character = '|';
-    const std::uint8_t bullet_row = bullet_screen.y + 1u;
-    const std::uint8_t bullet_col = bullet_screen.x + 1u;
-    std::print("\x1b[{};{}H{}",
-        bullet_row, bullet_col, bullet_character);
+    canvas.DrawCell(
+        bullet_screen.x * canvas_width_scalar,
+        bullet_screen.y * canvas_height_scalar,
+        cell);
 }
 
-void render_border() {
-    const char border_character = '#';
-    const std::uint8_t bottom_row = screen_height + 2u;
-    const std::uint8_t rightmost_col = screen_width + 1u;
-    // Bottom wall
-    for (std::uint8_t i = 1u; i <= screen_width + 1u; i++) {
-        std::print("\x1b[{};{}H{}", bottom_row, i, border_character);
+ftxui::Element render_scene(
+    const Swarm& swarm, const Cannon& cannon, const Bullet& cannon_bullet
+) {
+    ftxui::Canvas canvas(
+        screen_width * canvas_width_scalar,
+        screen_height * canvas_height_scalar);
+    render_swarm(canvas, swarm);
+    render_cannon(canvas, cannon);
+    if (cannon_bullet.is_active()) {
+        render_bullet(canvas, cannon_bullet);
     }
-    // Right wall
-    for (std::uint8_t i = 1u; i <= screen_height + 1u; i++) {
-        std::print("\x1b[{};{}H{}", i, rightmost_col, border_character);
-    }
+    return ftxui::canvas(std::move(canvas)) | ftxui::border;
+}
+
+void init_event_handling(
+    ftxui::ScreenInteractive& app,
+    ftxui::Component& component,
+    Cannon& cannon,
+    Bullet& cannon_bullet,
+    const float& delta_time_seconds
+) {
+    auto on_event = [
+        &app, &cannon, &cannon_bullet, &delta_time_seconds
+    ](ftxui::Event event) {
+        // Handle characters
+        if (event.is_character()) {
+            const char character = static_cast<char>(
+                std::toupper(event.character()[0]));
+            switch (character) {
+                case ' ': 
+                    cannon_bullet.fire(cannon.get_position());
+                    return true;
+                case 'A':
+                    cannon.move(Direction::Left, delta_time_seconds);
+                    return true;
+                case 'D':
+                    cannon.move(Direction::Right, delta_time_seconds);
+                    return true;
+                case 'Q':
+                    app.Exit();
+                    return true;
+            }
+        }
+
+        // Handle special events
+        // See: https://arthursonzogni.com/FTXUI/doc/structftxui_1_1Event.html
+        if (event == ftxui::Event::ArrowLeft) {
+            cannon.move(Direction::Left, delta_time_seconds);
+            return true;
+        }
+        if (event == ftxui::Event::ArrowRight) {
+            cannon.move(Direction::Right, delta_time_seconds);
+            return true;
+        }
+        if (event == ftxui::Event::Escape) {
+            app.Exit();
+            return true;
+        }
+        return false;
+    };
+    component = ftxui::CatchEvent(component, on_event);
 }
 
 void space_invaders() {
-    // Configure terminal for nonblocking input
-    Terminal terminal;
-
     // Initialize from file
     const std::filesystem::path config_file("config.txt");
     SpaceInvadersConfig config = parse_config(config_file);
@@ -292,50 +331,48 @@ void space_invaders() {
     Cannon cannon(cannon_starting_position);
     Bullet cannon_bullet(Bullet::Category::Cannon);
 
-    // Game loop
-    using time_point = std::chrono::time_point<std::chrono::steady_clock>;
-    time_point last_frame = std::chrono::steady_clock::now();
+    // Time setup
+    using hirez_clock = std::chrono::high_resolution_clock;
+    using time_point = std::chrono::time_point<hirez_clock>;
+    float delta_time_seconds = 0.0f;
     float elapsed_time_seconds = 0.0f;
+
+    // FTXUI setup
+    auto render_func = [&swarm, &cannon, &cannon_bullet] {
+        return render_scene(swarm, cannon, cannon_bullet);
+    };
+    ftxui::Component component = ftxui::Renderer(render_func);
+    ftxui::ScreenInteractive app = ftxui::ScreenInteractive::FitComponent();
+    init_event_handling(
+        app, component, cannon, cannon_bullet, delta_time_seconds);
+
+    // Game loop
+    time_point last_frame = hirez_clock::now();
     bool is_game_over = false;
-    while (!is_game_over) {
+    ftxui::Loop loop(&app, component);
+    while (!loop.HasQuitted() && !is_game_over) {
+        // Handle input and render visuals
+        loop.RunOnce();
+
         // Time calculation
-        time_point current_frame = std::chrono::steady_clock::now();
-        float delta_time_seconds =
+        time_point current_frame = hirez_clock::now();
+        delta_time_seconds =
             (std::chrono::duration<float>(current_frame - last_frame)).count();
         elapsed_time_seconds += delta_time_seconds;
         last_frame = current_frame;
-
-        // Check for input in a non-blocking manner
-        Terminal::Action action = terminal.read_keyboard_input();
-        if (action == Terminal::Action::Quit) {
-            is_game_over = true;
-        }
 
         // Process data
         move_swarm(swarm, swarm_direction, delta_time_seconds);
         if (cannon_bullet.is_active()) {
             move_bullet(cannon_bullet, Direction::Up, delta_time_seconds);
         }
-        if (action == Terminal::Action::MoveLeft) {
-            move_cannon(cannon, Direction::Left, delta_time_seconds);
-        } else if (action == Terminal::Action::MoveRight) {
-            move_cannon(cannon, Direction::Right, delta_time_seconds);
-        } else if (action == Terminal::Action::FireBullet
-            && !cannon_bullet.is_active()) {
-            fire_bullet(cannon_bullet, cannon.get_position());
-        }
         update_swarm_direction(swarm, swarm_direction);
         if (!is_game_over && has_swarm_reached_bottom(swarm)) {
             is_game_over = true;
         }
 
-        // Render visuals
-        clear_screen();
-        render_border();
-        render_swarm(swarm);
-        render_cannon(cannon);
-        render_bullet(cannon_bullet);
-        std::println(); // flush buffer so previous print calls render
+        // Flush output buffer
+        app.PostEvent(ftxui::Event::Custom);
     }
 
     // Output results to file

@@ -17,7 +17,14 @@ add_executable(SpaceInvaders
 	player.cpp
 	result.cpp
 	swarm.cpp
-	terminal.cpp
+)
+
+# FTXUI
+add_subdirectory(external/ftxui)
+target_link_libraries(SpaceInvaders PRIVATE
+	ftxui::screen
+	ftxui::dom
+	ftxui::component
 )
 
 # C++

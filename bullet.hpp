@@ -46,13 +46,31 @@ private:
      */
     bool is_in_flight = false;
 
+    /**
+     * @brief Set the position of the bullet.
+     * @param[in] new_position The new position of the bullet.
+     */
+    void set_position(const WorldCoordinate new_position) noexcept;
+
+    /**
+     * @brief Set the active status of the bullet.
+     * @param[in] is_bullet_active The new status of the bullet.
+     */
+    void set_active_status(const bool is_active) noexcept;
+
 public:
 
     /**
      * @brief Construct a bullet object.
      * @param[in] bullet_category The category/type of bullet fired.
      */
-    Bullet(const Category bullet_category) noexcept;
+    explicit Bullet(const Category bullet_category) noexcept;
+
+    /**
+     * @brief Fire the bullet.
+     * @param[in] starting_position The initial position of the bullet.
+     */
+    void fire(const WorldCoordinate starting_position) noexcept;
 
     /**
      * @brief Move the bullet in the direction of fire.
@@ -60,18 +78,6 @@ public:
      * @param[in] delta_time_seconds The seconds that it takes to move.
      */
     void move(const Direction direction, float delta_time_seconds) noexcept;
-
-    /**
-     * @brief Set the position of the bullet.
-     * @param[in] starting_position The initial position of the bullet.
-     */
-    void set_position(const WorldCoordinate starting_position) noexcept;
-
-    /**
-     * @brief Set the active status of the bullet.
-     * @param[in] is_bullet_active The new status of the bullet.
-     */
-    void set_active_status(const bool is_active) noexcept;
 
     /**
      * @brief Determine whether the bullet is actively in flight.
