@@ -1,6 +1,3 @@
 *.swp
-*.o
-*.obj
-*.exe
-main
+build/
 results.txt
