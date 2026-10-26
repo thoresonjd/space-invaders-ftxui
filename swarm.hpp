@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef SWARM_HPP
-#define SWARM_HPP
 
 #include "alien.hpp"
 #include "coordinate.hpp"
@@ -164,6 +162,4 @@ public:
      */
     WorldCoordinate get_bottomright_position() const noexcept;
 };
-
-#endif // SWARM_HPP
 

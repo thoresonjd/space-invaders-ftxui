@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef BULLET_HPP
-#define BULLET_HPP
 
 #include "coordinate.hpp"
 #include "direction.hpp"
@@ -94,4 +92,3 @@ public:
     WorldCoordinate get_position() const noexcept;
 };
 
-#endif // BULLET_HPP

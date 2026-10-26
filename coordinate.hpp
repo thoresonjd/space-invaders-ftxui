@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef COORDINATE_HPP
-#define COORDINATE_HPP
 
 #include <cstdint>
 
@@ -67,4 +65,3 @@ ScreenCoordinate world_to_screen(
     const std::uint8_t screen_width,
     const std::uint8_t screen_height);
 
-#endif // COORDINATE_HPP

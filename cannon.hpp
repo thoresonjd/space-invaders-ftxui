@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef CANNON_HPP
-#define CANNON_HPP
 
 #include "coordinate.hpp"
 #include "direction.hpp"
@@ -65,4 +63,3 @@ public:
     WorldCoordinate get_position() const noexcept;
 };
 
-#endif // CANNON_HPP

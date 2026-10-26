@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef ALIEN_HPP
-#define ALIEN_HPP
 
 #include "coordinate.hpp"
 #include "direction.hpp"
@@ -89,6 +87,4 @@ public:
      */
     WorldCoordinate get_position() const noexcept;
 };
-
-#endif // ALIEN_HPP
 

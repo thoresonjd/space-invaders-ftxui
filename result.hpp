@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef RESULT_HPP
-#define RESULT_HPP
 
 #include <filesystem>
 
@@ -23,4 +21,3 @@ void write_results_to_file(
     const std::uint32_t player_rounds_cleared,
     const std::uint32_t player_aliens_eliminated);
 
-#endif // RESULT_HPP

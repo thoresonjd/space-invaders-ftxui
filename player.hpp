@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef PLAYER_HPP
-#define PLAYER_HPP
 
 #include <cstdint>
 
@@ -93,4 +91,3 @@ public:
     std::uint8_t get_remaining_lives() const noexcept;
 };
 
-#endif // PLAYER_HPP

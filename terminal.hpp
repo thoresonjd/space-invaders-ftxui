@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef TERMINAL_HPP
-#define TERMINAL_HPP
 
 #ifdef __linux__
 #include <termios.h>
@@ -93,4 +91,3 @@ public:
 
 };
 
-#endif // TERMINAL_HPP

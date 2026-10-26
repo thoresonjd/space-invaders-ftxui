@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef DIRECTION_HPP
-#define DIRECTION_HPP
 
 #include <cstdint>
 
@@ -21,4 +19,3 @@ enum class Direction {
     Right
 };
 
-#endif // DIRECTION_HPP

@@ -6,8 +6,6 @@
  */
 
 #pragma once
-#ifndef CONFIG_HPP
-#define CONFIG_HPP
 
 #include <cstdint>
 #include <filesystem>
@@ -44,4 +42,3 @@ struct SpaceInvadersConfig {
  */
 SpaceInvadersConfig parse_config(const std::filesystem::path& path);
 
-#endif // CONFIG_HPP
