@@ -6,38 +6,38 @@
  */
 
 #include "bullet.hpp"
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include "direction.hpp"
 
 Bullet::Bullet(const Category bullet_category) noexcept
     : category(bullet_category) {}
 
-void Bullet::fire(const WorldCoordinate starting_position) noexcept {
+void Bullet::fire(const Coordinate starting_position) noexcept {
     set_position(starting_position);
     set_active_status(true);
 }
 
-void Bullet::move(
-    const Direction direction, const float delta_time_seconds
-) noexcept {
-    const float velocity = movement_speed * delta_time_seconds;
+void Bullet::move(const Direction direction) noexcept {
     switch(direction) {
         case Direction::Up:
-            position.y -= velocity;
-            if (position.y < min_world_coordinate) {
-                position.y = min_world_coordinate;
+            if (position.y > 0u) {
+                position.y--;
+            }
+            if (position.y == 0u) {
                 set_active_status(false);
             }
             break;
         case Direction::Down:
-            position.y += velocity;
-            if (position.y > max_world_coordinate) {
-                position.y = max_world_coordinate;
+            if (position.y < grid_height - 1u) {
+                position.y++;
+            }
+            if (position.y == grid_height - 1u) {
                 set_active_status(false);
             }
             break;
         case Direction::Left:  break;
         case Direction::Right: break;
+        case Direction::None:  break;
     }
 }
 
@@ -49,11 +49,11 @@ Bullet::Category Bullet::get_category() const noexcept {
     return category;
 }
 
-WorldCoordinate Bullet::get_position() const noexcept {
+Coordinate Bullet::get_position() const noexcept {
     return position;
 }
 
-void Bullet::set_position(const WorldCoordinate new_position) noexcept {
+void Bullet::set_position(const Coordinate new_position) noexcept {
     position = new_position;
 }
 

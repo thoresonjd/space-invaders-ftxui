@@ -6,7 +6,7 @@
  */
 
 #include "config.hpp"
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include <array>
 #include <cstdint>
 #include <exception>
@@ -71,7 +71,7 @@ constexpr std::uint8_t default_player_lives = max_player_lives;
  * @brief The maximum number of rows in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
-    max_world_coordinate / 4u);
+    grid_height / 3u);
 
 /**
  * @brief The default number of rows in the alien swarm.
@@ -82,7 +82,7 @@ constexpr std::uint8_t default_swarm_rows = 5u;
  * @brief The maximum number of columns in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_cols = static_cast<std::uint8_t>(
-    max_world_coordinate / 4u);
+    grid_width / 2u);
 
 /**
  * @brief The default number of columns in the alien swarm.

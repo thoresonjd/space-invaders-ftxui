@@ -6,7 +6,7 @@
  */
 
 #include "swarm.hpp"
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include "direction.hpp"
 #include <cassert>
 #include <cstdint>
@@ -39,14 +39,8 @@ void Swarm::initialize(
     std::uint8_t section_rows_remaining = static_cast<std::uint8_t>(
         section_base + (section < section_remainder));
 
-    // Calculate alien offsets
-    float world_range = max_world_coordinate - min_world_coordinate;
-    float offset_x = (world_range * swarm_world_occupancy_x)
-        / static_cast<float>(num_swarm_columns - 1u);
-    float offset_y = (world_range * swarm_world_occupancy_y)
-        / static_cast<float>(num_swarm_rows - 1u);
-    float start = min_world_coordinate + (world_range * swarm_world_offset);
-
+    // Populate swarm
+    std::uint8_t row_offset = 0u;
     for (std::uint8_t row = 0u; row < num_swarm_rows; row++) {
         if (!section_rows_remaining) {
             section++;
@@ -62,28 +56,22 @@ void Swarm::initialize(
         } else {
             species = Alien::Species::Octopus;
         }
+        std::uint8_t col_offset = 0u;
         for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
-            WorldCoordinate position = {
-                .x = start + static_cast<float>(col) * offset_x,
-                .y = start + static_cast<float>(row) * offset_y
+            Coordinate position = {
+                .x = static_cast<std::uint8_t>(col + swarm_grid_offset + col_offset),
+                .y = static_cast<std::uint8_t>(row + swarm_grid_offset + row_offset)
             };
+            col_offset++;
             aliens.emplace_back(species, position);
         }
+        row_offset++;
     }
 }
 
-void Swarm::move(
-    const Direction direction, const float delta_time_seconds
-) noexcept {
-    assert(delta_time_seconds > 0.0f);
+void Swarm::move(const Direction direction) noexcept {
     for (Alien& alien : aliens) {
-        alien.move(direction, delta_time_seconds);
-    }
-}
-
-void Swarm::descend() noexcept {
-    for (Alien& alien : aliens) {
-        alien.descend();
+        alien.move(direction);
     }
 }
 
@@ -103,7 +91,7 @@ Alien::Species Swarm::get_alien_species(
         .get_species();
 }
 
-WorldCoordinate Swarm::get_alien_position(
+Coordinate Swarm::get_alien_position(
     const std::uint8_t row, const std::uint8_t column
 ) const noexcept {
     assert(row < num_rows && column < num_columns);
@@ -111,12 +99,12 @@ WorldCoordinate Swarm::get_alien_position(
         .get_position();
 }
 
-WorldCoordinate Swarm::get_topleft_position() const noexcept {
+Coordinate Swarm::get_topleft_position() const noexcept {
     assert(aliens.size());
     return aliens[0].get_position();
 }
 
-WorldCoordinate Swarm::get_bottomright_position() const noexcept {
+Coordinate Swarm::get_bottomright_position() const noexcept {
     assert(aliens.size() && num_rows && num_columns);
     return aliens[num_rows * num_columns - 1u].get_position();
 }

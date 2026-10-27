@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include "direction.hpp"
 #include <cstdint>
 
@@ -32,17 +32,6 @@ public:
 private:
 
     /**
-     * @brief The base horizontal movement speed of an alien (units per second).
-     */
-    static constexpr float horizontal_movement_speed =
-        max_world_coordinate * 0.1f;
-
-    /**
-     * @brief The number of fixed world space units to shift downward by.
-     */
-    static constexpr float vertical_drop = max_world_coordinate * 0.05f;
-
-    /**
      * @brief The species of the alien.
      */
     Species species;
@@ -50,7 +39,7 @@ private:
     /**
      * @brief The position of the alien.
      */
-    WorldCoordinate position;
+    Coordinate position;
 
 public:
 
@@ -60,20 +49,13 @@ public:
      * @param[in] alien_position The alien's starting position.
      */
     Alien(
-        const Species alien_species, const WorldCoordinate alien_position) noexcept;
+        const Species alien_species, const Coordinate alien_position) noexcept;
 
     /**
      * @brief Move the alien in the provided direction.
      * @param[in] direction The direction in which to move the alien.
-     * @param[in] delta_time_seconds The seconds that it takes to move.
      */
-    void move(
-        const Direction direction, const float delta_time_seconds) noexcept;
-
-    /**
-     * @brief Descend the alien downward.
-     */
-    void descend() noexcept;
+    void move(const Direction direction) noexcept;
 
     /**
      * @brief Retrieve the species of the alien.
@@ -83,8 +65,8 @@ public:
 
     /**
      * @brief Retrieve the current position of the alien.
-     * @return The coordinate of the alien in world space.
+     * @return The coordinate of the alien within the grid.
      */
-    WorldCoordinate get_position() const noexcept;
+    Coordinate get_position() const noexcept;
 };
 

@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include "direction.hpp"
 
 /**
@@ -27,11 +27,6 @@ public:
 private:
 
     /**
-     * @brief The base movement speed of the cannon in world units per second.
-     */
-    static constexpr float movement_speed = max_world_coordinate * 0.5f;
-
-    /**
      * @brief The bullet category.
      */
     Category category;
@@ -39,7 +34,7 @@ private:
     /**
      * @brief The position of the bullet.
      */
-    WorldCoordinate position;
+    Coordinate position;
 
     /**
      * @brief Whether the bullet is actively in flight or not.
@@ -50,7 +45,7 @@ private:
      * @brief Set the position of the bullet.
      * @param[in] new_position The new position of the bullet.
      */
-    void set_position(const WorldCoordinate new_position) noexcept;
+    void set_position(const Coordinate new_position) noexcept;
 
     /**
      * @brief Set the active status of the bullet.
@@ -70,14 +65,13 @@ public:
      * @brief Fire the bullet.
      * @param[in] starting_position The initial position of the bullet.
      */
-    void fire(const WorldCoordinate starting_position) noexcept;
+    void fire(const Coordinate starting_position) noexcept;
 
     /**
      * @brief Move the bullet in the direction of fire.
      * @param[in] direction The direction in which to move the bullet.
-     * @param[in] delta_time_seconds The seconds that it takes to move.
      */
-    void move(const Direction direction, float delta_time_seconds) noexcept;
+    void move(const Direction direction) noexcept;
 
     /**
      * @brief Determine whether the bullet is actively in flight.
@@ -93,8 +87,8 @@ public:
 
     /**
      * @brief Retrieve the current position of the bullet.
-     * @return The coordinate of the bullet in world space.
+     * @return The coordinate of the bullet within the game grid.
      */
-    WorldCoordinate get_position() const noexcept;
+    Coordinate get_position() const noexcept;
 };
 

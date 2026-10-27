@@ -13,7 +13,6 @@ add_executable(SpaceInvaders
 	bullet.cpp
 	cannon.cpp
 	config.cpp
-	coordinate.cpp
 	player.cpp
 	result.cpp
 	swarm.cpp

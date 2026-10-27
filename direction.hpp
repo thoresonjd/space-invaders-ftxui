@@ -13,6 +13,7 @@
  * @brief Enumeration of all directions in which an alien can travel.
  */
 enum class Direction {
+    None,
     Up,
     Down,
     Left,

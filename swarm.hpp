@@ -8,7 +8,7 @@
 #pragma once
 
 #include "alien.hpp"
-#include "coordinate.hpp"
+#include "grid.hpp"
 #include "direction.hpp"
 #include <cstdint>
 #include <vector>
@@ -28,7 +28,7 @@ private:
      * @brief The maximum number of rows in the alien swarm.
      */
     static constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
-        max_world_coordinate / 4u);
+        grid_height / 3u);
 
     /**
      * @brief The minimum number of columns in the alien swarm.
@@ -39,28 +39,12 @@ private:
      * @brief The maximum number of columns in the alien swarm.
      */
     static constexpr std::uint8_t max_swarm_columns = static_cast<std::uint8_t>(
-        max_world_coordinate / 4u);
+        grid_width / 2u);
 
     /**
-     * @brief The total width of the world the swarm occupies.
-     *
-     * Used to offset the aliens within the swarm along the x-axis.
-     * Measured from 0.0 to 1.0 (percentage).
+     * @brief The offset/margin of the swarm within the grid
      */
-    static constexpr float swarm_world_occupancy_x = 0.6f;
-
-    /**
-     * @brief The total height of the world the swarm occupies.
-     *
-     * Used to offset the aliens within the swarm along the y-axis.
-     * Measured from 0.0 to 1.0 (percentage).
-     */
-    static constexpr float swarm_world_occupancy_y = 0.4f;
-
-    /**
-     * @brief The offset/margin of the swarm within world space.
-     */
-    static constexpr float swarm_world_offset = 0.1f;
+    static constexpr std::uint8_t swarm_grid_offset = 1u;
 
     /**
      * @brief The underlying collection of aliens within the swarm.
@@ -84,10 +68,8 @@ private:
      *
      * A swarm is comprised of sections, and the number of sections is equal to
      * the number of alien types in the swarm. Each section contains one or more
-     * rows and is comprised of a single alien type.
-     *
-     * Aliens within the swarm are separated by an offset, which is determined
-     * dyncamically based on the size of the swarm relative to world space.
+     * rows and is comprised of a single alien type. Aliens within the swarm are
+     * separate by an empty cell.
      *
      * @param[in] num_swarm_rows The number of rows comprising the swarm.
      * @param[in] num_swarm_columns The number of columns comprising the swarm.
@@ -110,15 +92,8 @@ public:
     /**
      * @brief Collectively move the aliens within the swarm in the provided direction.
      * @param[in] direction The direction in which to move the swarm.
-     * @param[in] delta_time_seconds The seconds that it takes to move.
      */
-    void move(
-        const Direction direction, const float delta_time_seconds) noexcept;
-
-    /**
-     * @brief Descend the swarm downward.
-     */
-    void descend() noexcept;
+    void move(const Direction direction) noexcept;
 
     /**
      * @brief Retrieve the number of rows within the swarm.
@@ -147,19 +122,19 @@ public:
      * @param[in] column The column of the alien.
      * @return The alien's position.
      */
-    WorldCoordinate get_alien_position(
+    Coordinate get_alien_position(
         const std::uint8_t row, const std::uint8_t column) const noexcept;
 
     /**
      * @brief Retrieve the position of the swarm's top-left-most alien.
-     * @return The world space coordinate of the top left alien.
+     * @return The grid space coordinate of the top left alien.
      */
-    WorldCoordinate get_topleft_position() const noexcept;
+    Coordinate get_topleft_position() const noexcept;
 
     /**
      * @brief Retrieve the position of the swarm's bottom-right-most alien.
-     * @return The world space coordinate of the bottom right alien.
+     * @return The grid space coordinate of the bottom right alien.
      */
-    WorldCoordinate get_bottomright_position() const noexcept;
+    Coordinate get_bottomright_position() const noexcept;
 };
 
