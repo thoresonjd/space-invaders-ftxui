@@ -41,6 +41,10 @@ void Bullet::move(const Direction direction) noexcept {
     }
 }
 
+void Bullet::deactivate() noexcept {
+    is_in_flight = false;
+}
+
 bool Bullet::is_active() const noexcept {
     return is_in_flight;
 }

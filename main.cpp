@@ -91,21 +91,6 @@ constexpr double cannon_movement_interval = 1'000.0 / cannon_speed;
 constexpr double bullet_movement_interval = 1'000.0 / bullet_speed;
 
 /**
- * @brief March the alien swarm left, right, or down.
- * @param[in,out] swarm The alien swarm.
- * @param[in,out] direction The swarm's direction of travel.
- */
-void advance_swarm(Swarm& swarm, Direction& direction) noexcept;
-
-/**
- * @brief Determine whether the invading alien swarm has reached the bottom of
- *        the grid/screen.
- * @param[in] swarm The alien swarm.
- * @return True if the alien swarm has reached the bottom, false otherwise.
- */
-bool has_swarm_reached_bottom(const Swarm& swarm) noexcept;
-
-/**
  * @brief Convert an alien species to a color representation.
  * @param[in] species The type of alien/the alien species.
  * @return The color representing the alien.
@@ -181,27 +166,6 @@ int main() {
 
 namespace {
 
-void advance_swarm(Swarm& swarm, Direction& direction) noexcept {
-    Coordinate topleft_position = swarm.get_topleft_position();
-    Coordinate bottomright_position = swarm.get_bottomright_position();
-    if (direction == Direction::Down) {
-        if (bottomright_position.x >= grid_width - 1u) {
-            direction = Direction::Left;
-        } else if (topleft_position.x <= 0u) {
-            direction = Direction::Right;
-        }
-    } else if (bottomright_position.x >= grid_width - 1u
-        || topleft_position.x <= 0u) {
-        direction = Direction::Down;
-    }
-    swarm.move(direction);
-}
-
-bool has_swarm_reached_bottom(const Swarm& swarm) noexcept {
-    Coordinate bottomright_position = swarm.get_bottomright_position();
-    return bottomright_position.y >= grid_height;
-}
-
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
     ftxui::Color color;
     switch (species) {
@@ -215,18 +179,15 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
 void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
     ftxui::Cell cell;
     cell.character = "█";
-    const std::uint8_t num_rows = swarm.get_rows();
-    const std::uint8_t num_columns = swarm.get_columns();
-    for (std::uint8_t row = 0u; row < num_rows; row++) {
-        for (std::uint8_t col = 0u; col < num_columns; col++) {
-            Coordinate alien_pos = swarm.get_alien_position(row, col);
-            Alien::Species alien_species = swarm.get_alien_species(row, col);
-            cell.foreground_color = alien_species_to_color(alien_species);
-            canvas.DrawCell(
-                alien_pos.x * canvas_width_scalar,
-                alien_pos.y * canvas_height_scalar,
-                cell);
-        }
+    const std::size_t num_aliens = swarm.get_size();
+    for (std::size_t i = 0u; i < num_aliens; i++) {
+        Coordinate alien_pos = swarm.get_alien_position(i);
+        Alien::Species alien_species = swarm.get_alien_species(i);
+        cell.foreground_color = alien_species_to_color(alien_species);
+        canvas.DrawCell(
+            alien_pos.x * canvas_width_scalar,
+            alien_pos.y * canvas_height_scalar,
+            cell);
     }
 }
 
@@ -332,7 +293,6 @@ void space_invaders() {
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
     Bullet cannon_bullet(Bullet::Category::Cannon);
-    Direction swarm_direction = Direction::Right;
     Direction cannon_direction = Direction::None;
 
     // Time setup
@@ -372,10 +332,10 @@ void space_invaders() {
 
         // Update swarm
         if (elapsed_time_milliseconds - last_swarm_move_time >= swarm_movement_interval) {
-            advance_swarm(swarm, swarm_direction);
+            swarm.advance();
             last_swarm_move_time += swarm_movement_interval;
         }
-        if (!is_game_over && has_swarm_reached_bottom(swarm)) {
+        if (!is_game_over && swarm.has_reached_bottom()) {
             is_game_over = true;
         }
 
@@ -400,6 +360,13 @@ void space_invaders() {
             last_cannon_bullet_move_time += bullet_movement_interval;
         }
 
+        // Collision detection
+        if (cannon_bullet.is_active() && swarm.collide(cannon_bullet.get_position())) {
+            cannon_bullet.deactivate();
+            player.update_score(10u); // TODO: get score of alien eliminated
+            player.update_aliens_eliminated();
+        }
+
         // Flush output buffer
         app.PostEvent(ftxui::Event::Custom);
 
@@ -408,15 +375,11 @@ void space_invaders() {
     }
 
     // Output results to file
-    // TEMP: artificially inflate player's score,
-    //       rounds completed, aliens eliminated
-    const std::uint8_t new_player_score = 100u;
-    player.update_score(new_player_score);
+    // TEMP: artificially update player's rounds completed
     player.update_rounds_cleared();
-    player.update_aliens_eliminated();
     const std::filesystem::path output_file("results.txt");
     write_results_to_file(
-        output_file, static_cast<float>(elapsed_time_milliseconds * 1'000.0),
+        output_file, static_cast<float>(elapsed_time_milliseconds / 1'000.0),
         player.get_score(), player.get_rounds_cleared(),
         player.get_aliens_eliminated());
 }

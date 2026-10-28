@@ -62,6 +62,11 @@ private:
     std::uint8_t num_columns;
 
     /**
+     * @brief The swarm's current direction of travel.
+     */
+    Direction direction = Direction::Right;
+
+    /**
      * @brief Create a swarm of alien invaders.
      *
      * Each alien in the swarm occupies a cell in a grid of rows and columns.
@@ -78,6 +83,29 @@ private:
     void initialize(
         const std::uint8_t num_rows, const std::uint8_t num_columns) noexcept;
 
+    /**
+     * @brief Collectively move the aliens within the swarm.
+     */
+    void move_aliens() noexcept;
+
+    /**
+     * @brief Retrieve the position of the swarm's lowest alien.
+     * @return The grid space coordinate of the bottom alien.
+     */
+    Coordinate get_bottom() const noexcept;
+
+    /**
+     * @brief Retrieve the position of the swarm's left-most alien.
+     * @return The grid space coordinate of the left-most alien.
+     */
+    Coordinate get_left() const noexcept;
+
+    /**
+     * @brief Retrieve the position of the swarm's right-most alien.
+     * @return The grid space coordinate of the right-most alien.
+     */
+    Coordinate get_right() const noexcept;
+
 public:
 
     /**
@@ -90,51 +118,42 @@ public:
         const std::uint8_t num_swarm_columns) noexcept;
 
     /**
-     * @brief Collectively move the aliens within the swarm in the provided direction.
-     * @param[in] direction The direction in which to move the swarm.
+     * @brief March the alien swarm left, right, or down.
      */
-    void move(const Direction direction) noexcept;
+    void advance() noexcept;
 
     /**
-     * @brief Retrieve the number of rows within the swarm.
-     * @return The number of rows.
+     * @brief If an alien within the swarm collides with the given position,
+     *        kill that alien.
+     * @param[in] other_position The position to check for a collision.
+     * @return True if an alien collides with the position, false otherwise.
      */
-    std::uint8_t get_rows() const noexcept;
+    bool collide(const Coordinate other_position) noexcept;
 
     /**
-     * @brief Retrieve the number of columns within the swarm.
-     * @return The number of columns.
+     * @brief Determine whether swarm has reached the bottom of the grid/screen.
+     * @return True if the alien swarm has reached the bottom, false otherwise.
      */
-    std::uint8_t get_columns() const noexcept;
+    bool has_reached_bottom() const noexcept;
+
+    /**
+     * @brief Retrieve the number of aliens within the swarm.
+     * @return The size of the swarm.
+     */
+    std::size_t get_size() const noexcept;
 
     /**
      * @brief Retrieve the species of an alien within the swarm.
-     * @param[in] row The row of the alien.
-     * @param[in] column The column of the alien.
+     * @param[in] index The index of the alien within the swarm.
      * @return The alien's species.
      */
-    Alien::Species get_alien_species(
-        const std::uint8_t row, const std::uint8_t column) const noexcept;
+    Alien::Species get_alien_species(const std::size_t index) const noexcept;
 
     /**
      * @brief Retrieve the position of an alien within the swarm.
-     * @param[in] row The row of the alien.
-     * @param[in] column The column of the alien.
+     * @param[in] index The index of the alien within the swarm.
      * @return The alien's position.
      */
-    Coordinate get_alien_position(
-        const std::uint8_t row, const std::uint8_t column) const noexcept;
-
-    /**
-     * @brief Retrieve the position of the swarm's top-left-most alien.
-     * @return The grid space coordinate of the top left alien.
-     */
-    Coordinate get_topleft_position() const noexcept;
-
-    /**
-     * @brief Retrieve the position of the swarm's bottom-right-most alien.
-     * @return The grid space coordinate of the bottom right alien.
-     */
-    Coordinate get_bottomright_position() const noexcept;
+    Coordinate get_alien_position(const std::size_t index) const noexcept;
 };
 

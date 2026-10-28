@@ -74,6 +74,11 @@ public:
     void move(const Direction direction) noexcept;
 
     /**
+     * @brief If the bullet is actively in flight, deactivate it.
+     */
+    void deactivate() noexcept;
+
+    /**
      * @brief Determine whether the bullet is actively in flight.
      * @return True if the bullet is active, false otherwise.
      */

@@ -8,9 +8,11 @@
 #include "swarm.hpp"
 #include "grid.hpp"
 #include "direction.hpp"
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
+#include <limits>
 
 Swarm::Swarm(
     const std::uint8_t num_swarm_rows,
@@ -69,42 +71,84 @@ void Swarm::initialize(
     }
 }
 
-void Swarm::move(const Direction direction) noexcept {
+void Swarm::advance() noexcept {
+    Coordinate left = get_left();
+    Coordinate right = get_right();
+    if (direction == Direction::Down && right.x >= grid_width - 1u) {
+        direction = Direction::Left;
+    } else if (direction == Direction::Down && left.x <= 0u) {
+        direction = Direction::Right;
+    } else if (right.x >= grid_width - 1u || left.x <= 0u) {
+        direction = Direction::Down;
+    }
+    move_aliens();
+}
+
+void Swarm::move_aliens() noexcept {
     for (Alien& alien : aliens) {
         alien.move(direction);
     }
 }
 
-std::uint8_t Swarm::get_rows() const noexcept {
-    return num_rows;
+bool Swarm::collide(const Coordinate other_position) noexcept {
+    auto has_collided = [other_position](Alien& alien) {
+        return alien.collide(other_position);
+    };
+    auto it = std::find_if(aliens.begin(), aliens.end(), has_collided);
+    if (it != aliens.end()) {
+        aliens.erase(it);
+        return true;
+    }
+    return false;
 }
 
-std::uint8_t Swarm::get_columns() const noexcept {
-    return num_columns;
+bool Swarm::has_reached_bottom() const noexcept {
+    assert(aliens.size());
+    return get_bottom().y >= grid_height - 1u;
+}
+
+std::size_t Swarm::get_size() const noexcept {
+    return aliens.size();
 }
 
 Alien::Species Swarm::get_alien_species(
-    const std::uint8_t row, const std::uint8_t column
+    const std::size_t index
 ) const noexcept {
-    assert(row < num_rows && column < num_columns);
-    return aliens[static_cast<std::size_t>(row + column * num_rows)]
-        .get_species();
+    assert(index < aliens.size());
+    return aliens[index].get_species();
 }
 
-Coordinate Swarm::get_alien_position(
-    const std::uint8_t row, const std::uint8_t column
-) const noexcept {
-    assert(row < num_rows && column < num_columns);
-    return aliens[static_cast<std::size_t>(row + column * num_rows)]
-        .get_position();
+Coordinate Swarm::get_alien_position(const std::size_t index) const noexcept {
+    assert(index < aliens.size());
+    return aliens[index].get_position();
 }
 
-Coordinate Swarm::get_topleft_position() const noexcept {
+Coordinate Swarm::get_bottom() const noexcept {
     assert(aliens.size());
-    return aliens[0].get_position();
+    return aliens[aliens.size() - 1u].get_position();
 }
 
-Coordinate Swarm::get_bottomright_position() const noexcept {
-    assert(aliens.size() && num_rows && num_columns);
-    return aliens[num_rows * num_columns - 1u].get_position();
+Coordinate Swarm::get_left() const noexcept {
+    assert(aliens.size());
+    constexpr std::uint8_t max = std::numeric_limits<std::uint8_t>::max();
+    Coordinate left = { .x = max, .y = max };
+    for (const Alien& alien : aliens) {
+        Coordinate alien_position = alien.get_position();
+        if (alien_position.x < left.x) {
+            left = alien_position;
+        }
+    }
+    return left;
+}
+
+Coordinate Swarm::get_right() const noexcept {
+    assert(aliens.size());
+    Coordinate right = { .x = 0u, .y = 0u };
+    for (const Alien& alien : aliens) {
+        Coordinate alien_position = alien.get_position();
+        if (alien_position.x > right.x) {
+            right = alien_position;
+        }
+    }
+    return right;
 }
