@@ -20,19 +20,19 @@ void Bullet::fire(const Coordinate starting_position) noexcept {
 void Bullet::move(const Direction direction) noexcept {
     switch(direction) {
         case Direction::Up:
-            if (position.y > 0u) {
-                position.y--;
-            }
             if (position.y == 0u) {
                 set_active_status(false);
             }
+            else if (position.y > 0u) {
+                position.y--;
+            }
             break;
         case Direction::Down:
-            if (position.y < grid_height - 1u) {
-                position.y++;
-            }
             if (position.y == grid_height - 1u) {
                 set_active_status(false);
+            }
+            else if (position.y < grid_height - 1u) {
+                position.y++;
             }
             break;
         case Direction::Left:  break;

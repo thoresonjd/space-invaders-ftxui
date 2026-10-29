@@ -137,6 +137,13 @@ public:
     bool has_reached_bottom() const noexcept;
 
     /**
+     * @brief Retrieve, at random, the position of an alien within the swarm
+     *        who is the lowest alien within its respective column.
+     * @return The coordinate of an unobstructed alien.
+     */
+    Coordinate get_random_unobstructed_alien_position() const noexcept;
+
+    /**
      * @brief Retrieve the number of aliens within the swarm.
      * @return The size of the swarm.
      */

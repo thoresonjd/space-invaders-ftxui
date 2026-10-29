@@ -9,10 +9,12 @@
 #include "grid.hpp"
 #include "direction.hpp"
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
+#include <random>
 
 Swarm::Swarm(
     const std::uint8_t num_swarm_rows,
@@ -105,6 +107,37 @@ bool Swarm::collide(const Coordinate other_position) noexcept {
 bool Swarm::has_reached_bottom() const noexcept {
     assert(aliens.size());
     return get_bottom().y >= grid_height - 1u;
+}
+
+Coordinate Swarm::get_random_unobstructed_alien_position() const noexcept {
+    // Get highest y coordinate for each column
+    std::array<std::uint8_t, grid_width> highest_y_coords;
+    highest_y_coords.fill(grid_height);
+    for (const Alien& alien : aliens) {
+        const Coordinate alien_pos = alien.get_position();
+        if (highest_y_coords[alien_pos.x] == grid_height
+            || alien_pos.y > highest_y_coords[alien_pos.x]) {
+            highest_y_coords[alien_pos.x] = alien_pos.y;
+        }
+    }
+
+    // Get overall position of the lowest aliens (highest y coordinate)
+    std::array<Coordinate, grid_width> unobstructed;
+    std::size_t unobstructed_count = 0u;
+    for (std::size_t x = 0u; x < grid_width; x++) {
+        if (highest_y_coords[x] != grid_height) {
+            unobstructed[unobstructed_count++] = {
+                .x = static_cast<std::uint8_t>(x),
+                .y = highest_y_coords[x]
+            };
+        }
+    }
+
+    // Get random lowest alien
+    thread_local std::mt19937 engine(std::random_device{}());
+    std::uniform_int_distribution<std::size_t> distribution(
+        0u, unobstructed_count - 1u);
+    return unobstructed[distribution(engine)];
 }
 
 std::size_t Swarm::get_size() const noexcept {
