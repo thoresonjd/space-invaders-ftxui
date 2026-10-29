@@ -8,6 +8,7 @@
 #include "config.hpp"
 #include "grid.hpp"
 #include <array>
+#include <cassert>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -68,6 +69,11 @@ constexpr std::uint8_t max_player_lives = 3u;
 constexpr std::uint8_t default_player_lives = max_player_lives;
 
 /**
+ * @brief The minimum number of rows in the alien swarm.
+ */
+constexpr std::uint8_t min_swarm_rows = 3u;
+
+/**
  * @brief The maximum number of rows in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
@@ -77,6 +83,11 @@ constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
  * @brief The default number of rows in the alien swarm.
  */
 constexpr std::uint8_t default_swarm_rows = 5u;
+
+/**
+ * @brief The minimum number of columns in the alien swarm.
+ */
+constexpr std::uint8_t min_swarm_cols = 1u;
 
 /**
  * @brief The maximum number of columns in the alien swarm.
@@ -149,6 +160,12 @@ SpaceInvadersConfig parse_config(const std::filesystem::path& path) {
     } catch (...) {
         config = default_config;
     }
+    assert(config.num_swarm_rows >= min_swarm_rows);
+    assert(config.num_swarm_rows <= max_swarm_rows);
+    assert(config.num_swarm_cols >= min_swarm_cols);
+    assert(config.num_swarm_cols <= max_swarm_cols);
+    assert(config.num_player_lives > 0u);
+    assert(config.num_player_lives <= max_player_lives);
     return config;
 }
 

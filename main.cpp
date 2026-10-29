@@ -383,6 +383,9 @@ void space_invaders() {
             cannon_bullet.deactivate();
             player.update_score(10u); // TODO: get score of alien eliminated
             player.update_aliens_eliminated();
+            if (!swarm.get_size()) {
+                app.Exit();
+            }
         }
         if (alien_bullet.is_active() && cannon.collide(alien_bullet.get_position())) {
             app.Exit();

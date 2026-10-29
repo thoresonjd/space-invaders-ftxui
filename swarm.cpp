@@ -27,6 +27,7 @@ void Swarm::initialize(
     const std::uint8_t num_swarm_rows,
     const std::uint8_t num_swarm_columns
 ) noexcept {
+    // Input configuration is validated before the swarm is initialized
     assert(num_swarm_rows >= min_swarm_rows);
     assert(num_swarm_rows <= max_swarm_rows);
     assert(num_swarm_columns >= min_swarm_columns);
@@ -105,11 +106,15 @@ bool Swarm::collide(const Coordinate other_position) noexcept {
 }
 
 bool Swarm::has_reached_bottom() const noexcept {
-    assert(aliens.size());
+    if (aliens.empty()) {
+        return false;
+    }
     return get_bottom().y >= grid_height - 1u;
 }
 
 Coordinate Swarm::get_random_unobstructed_alien_position() const noexcept {
+    assert(!aliens.empty());
+
     // Get highest y coordinate for each column
     std::array<std::uint8_t, grid_width> highest_y_coords;
     highest_y_coords.fill(grid_height);
@@ -157,12 +162,12 @@ Coordinate Swarm::get_alien_position(const std::size_t index) const noexcept {
 }
 
 Coordinate Swarm::get_bottom() const noexcept {
-    assert(aliens.size());
+    assert(!aliens.empty());
     return aliens[aliens.size() - 1u].get_position();
 }
 
 Coordinate Swarm::get_left() const noexcept {
-    assert(aliens.size());
+    assert(!aliens.empty());
     constexpr std::uint8_t max = std::numeric_limits<std::uint8_t>::max();
     Coordinate left = { .x = max, .y = max };
     for (const Alien& alien : aliens) {
@@ -175,7 +180,7 @@ Coordinate Swarm::get_left() const noexcept {
 }
 
 Coordinate Swarm::get_right() const noexcept {
-    assert(aliens.size());
+    assert(!aliens.empty());
     Coordinate right = { .x = 0u, .y = 0u };
     for (const Alien& alien : aliens) {
         Coordinate alien_position = alien.get_position();
