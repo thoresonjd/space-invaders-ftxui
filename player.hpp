@@ -51,6 +51,11 @@ public:
     explicit Player(const std::uint8_t starting_lives) noexcept;
 
     /**
+     * @brief Lose a life.
+     */
+    void lose_life() noexcept;
+
+    /**
      * @brief Update the player score by adding a provided value.
      * @param[in] score_addend The number to add to the player's score.
      */

@@ -22,6 +22,11 @@ private:
      */
     Coordinate position;
 
+    /**
+     * @brief The cannon's original starting position.
+     */
+    Coordinate original_position;
+
 public:
 
     /**
@@ -35,6 +40,11 @@ public:
      * @param[in] direction The direction in which to move the cannon.
      */
     void move(const Direction direction) noexcept;
+
+    /**
+     * @brief Reset the cannon's position to its original starting position.
+     */
+    void reset_position() noexcept;
 
     /**
      * @brief Retrieve the cannon's current position.

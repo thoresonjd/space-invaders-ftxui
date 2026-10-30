@@ -414,7 +414,12 @@ void space_invaders() {
             app.Exit();
         }
         if (alien_bullet.is_active() && alien_bullet.get_position() == cannon.get_position()) {
-            app.Exit();
+            alien_bullet.deactivate();
+            cannon.reset_position();
+            player.lose_life();
+            if (!player.get_remaining_lives()) {
+                app.Exit();
+            }
         }
 
         // Flush output buffer

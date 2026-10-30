@@ -8,11 +8,10 @@
 #include "cannon.hpp"
 #include "grid.hpp"
 #include "direction.hpp"
-#include <cassert>
 
 Cannon::Cannon(
     const Coordinate cannon_position
-) noexcept: position(cannon_position) {}
+) noexcept: position(cannon_position), original_position(cannon_position) {}
 
 void Cannon::move(const Direction direction) noexcept {
     switch (direction) {
@@ -30,6 +29,10 @@ void Cannon::move(const Direction direction) noexcept {
         case Direction::Down: break;
         case Direction::None: break;
     }
+}
+
+void Cannon::reset_position() noexcept {
+    position = original_position;
 }
 
 Coordinate Cannon::get_position() const noexcept {

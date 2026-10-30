@@ -6,11 +6,17 @@
  */
 
 #include "player.hpp"
+#include <cassert>
 #include <cstdint>
 
 Player::Player(
     const std::uint8_t starting_lives
 ) noexcept : lives(starting_lives) {};
+
+void Player::lose_life() noexcept {
+    assert(lives);
+    lives--;
+}
 
 void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score == max_player_score) {
