@@ -169,11 +169,13 @@ int main() {
 namespace {
 
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
+    assert(species != Alien::Species::None);
     ftxui::Color color;
     switch (species) {
         case Alien::Species::Squid:   color = ftxui::Color::CyanLight;    break;
         case Alien::Species::Crab:    color = ftxui::Color::BlueLight;    break;
         case Alien::Species::Octopus: color = ftxui::Color::MediumPurple; break;
+        case Alien::Species::None:    color = ftxui::Color::White;        break;
     }
     return color;
 }
@@ -185,6 +187,7 @@ void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
     for (std::size_t i = 0u; i < num_aliens; i++) {
         Coordinate alien_pos = swarm.get_alien_position(i);
         Alien::Species alien_species = swarm.get_alien_species(i);
+        assert(alien_species != Alien::Species::None);
         cell.foreground_color = alien_species_to_color(alien_species);
         canvas.DrawCell(
             alien_pos.x * canvas_width_scalar,
@@ -379,10 +382,12 @@ void space_invaders() {
         }
 
         // Collision detection
-        if (cannon_bullet.is_active() && swarm.kill_alien(cannon_bullet.get_position())) {
-            cannon_bullet.deactivate();
-            player.update_score(10u); // TODO: get score of alien eliminated
-            player.update_aliens_eliminated();
+        if (cannon_bullet.is_active()) {
+            const Alien::Species species = swarm.kill_alien(cannon_bullet.get_position());
+            if (species != Alien::Species::None) {
+                cannon_bullet.deactivate();
+                player.update_score(Alien::species_to_score(species));
+            }
         }
         if (!swarm.get_size()) {
             app.Exit();
@@ -404,8 +409,7 @@ void space_invaders() {
     const std::filesystem::path output_file("results.txt");
     write_results_to_file(
         output_file, static_cast<float>(elapsed_time_milliseconds / 1'000.0),
-        player.get_score(), player.get_rounds_cleared(),
-        player.get_aliens_eliminated());
+        player.get_score(), player.get_rounds_cleared());
 }
 
 } // anonymous namespace

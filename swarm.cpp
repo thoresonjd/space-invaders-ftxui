@@ -93,17 +93,18 @@ void Swarm::move_aliens() noexcept {
     }
 }
 
-bool Swarm::kill_alien(const Coordinate& position) noexcept {
+Alien::Species Swarm::kill_alien(const Coordinate& position) noexcept {
     auto alien_located = [position](Alien& alien) {
         Coordinate alien_pos = alien.get_position();
         return alien_pos == position;
     };
     auto it = std::find_if(aliens.begin(), aliens.end(), alien_located);
     if (it != aliens.end()) {
+        const Alien::Species species = it->get_species();
         aliens.erase(it);
-        return true;
+        return species;
     }
-    return false;
+    return Alien::Species::None;
 }
 
 bool Swarm::has_reached_bottom() const noexcept {

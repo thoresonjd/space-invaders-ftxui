@@ -24,10 +24,18 @@ public:
      * worth 30 points.
      */
     enum class Species : std::uint8_t {
+        None    = 0u,
         Squid   = 10u,
         Crab    = 20u,
         Octopus = 30u
     };
+
+    /**
+     * @brief Convert an alien species to a score value.
+     * @param[in] species The alien species.
+     * @return The alien's score value.
+     */
+    static std::uint8_t species_to_score(const Species species) noexcept;
 
 private:
 

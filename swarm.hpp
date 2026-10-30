@@ -131,9 +131,9 @@ public:
     /**
      * @brief Eliminate an alien within the swarm.
      * @param[in] position The position of the alien to eliminate.
-     * @return True if an alien was removed from the swarm, false otherwise.
+     * @return The species of the alien that was removed.
      */
-    bool kill_alien(const Coordinate& position) noexcept;
+    Alien::Species kill_alien(const Coordinate& position) noexcept;
 
     /**
      * @brief Retrieve, at random, the position of an alien within the swarm

@@ -12,7 +12,13 @@
 
 Alien::Alien(
     const Species alien_species, const Coordinate alien_position
-) noexcept: species(alien_species), position(alien_position) {}
+) noexcept: species(alien_species), position(alien_position) {
+    assert(alien_species != Species::None);
+}
+
+std::uint8_t Alien::species_to_score(const Species species) noexcept {
+    return static_cast<std::uint8_t>(species);
+}
 
 void Alien::move(const Direction direction) noexcept {
     switch (direction) {
@@ -37,6 +43,7 @@ void Alien::move(const Direction direction) noexcept {
 }
 
 Alien::Species Alien::get_species() const noexcept {
+    assert(species != Species::None);
     return species;
 }
 

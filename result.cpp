@@ -44,11 +44,6 @@ const std::string player_score_label = "Score";
 const std::string player_rounds_cleared_label = "Rounds Cleared";
 
 /**
- * @brief The label for the output number of aliens eliminated by the player.
- */
-const std::string player_aliens_eliminated_label = "Aliens Eliminated";
-
-/**
  * @brief Retrieve the current date.
  */
 std::chrono::year_month_day get_date();
@@ -59,8 +54,7 @@ void write_results_to_file(
     const std::filesystem::path& path,
     const float elapsed_time_seconds,
     const std::uint32_t player_score,
-    const std::uint32_t player_rounds_cleared,
-    const std::uint32_t player_aliens_eliminated
+    const std::uint32_t player_rounds_cleared
 ) {
     std::ofstream file(path);
     if (!file) {
@@ -74,9 +68,7 @@ void write_results_to_file(
         << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
     file << '\n' << player_score_label << ": " << player_score;
     file << '\n' << player_rounds_cleared_label
-        << ": " << player_rounds_cleared;
-    file << '\n' << player_aliens_eliminated_label
-        << ": " << player_aliens_eliminated << '\n';
+        << ": " << player_rounds_cleared << '\n';
 }
 
 namespace {

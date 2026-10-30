@@ -18,7 +18,7 @@ private:
     /**
      * @brief The maximum allowed player score.
      */
-    static constexpr std::uint32_t max_player_score = 10000u;
+    static constexpr std::uint32_t max_player_score = 10'000u;
 
     /**
      * @brief The number of lives the player has remaining.
@@ -60,11 +60,6 @@ public:
      * @brief Increment the number of rounds cleared by the player.
      */
     void update_rounds_cleared() noexcept;
-
-    /**
-     * @brief Increment the number of aliens eliminated by the player.
-     */
-    void update_aliens_eliminated() noexcept;
 
     /**
      * @brief Retrieve the player's current score.
