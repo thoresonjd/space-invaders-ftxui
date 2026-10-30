@@ -21,9 +21,15 @@
 #include <cstdint>
 #include <exception>
 #include <print>
+#include <string>
 #include <thread>
 
 namespace {
+
+/**
+ * @brief The title of the game, which is displayed.
+ */
+const std::string game_title = "Space Invaders";
 
 /**
  * @brief The horizontal multiplier to plot coordinates to the rendered canvas.
@@ -124,11 +130,14 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
  * @param[in] cannon The cannon.
  * @param[in] alien_bullet The bullet fired by the alien swarm.
  * @param[in] cannon_bullet The bullet fired by the cannon.
+ * @param[in] player The player and their corresponding information.
  * @return An FTXUI element representing the scene.
  */
 ftxui::Element render_scene(
     const Swarm& swarm, const Cannon& cannon,
-    const Bullet& alien_bullet, const Bullet& cannon_bullet);
+    const Bullet& alien_bullet, const Bullet& cannon_bullet,
+    const Player& player);
+
 
 /**
  * @brief Initializes FTXUI event/input handling.
@@ -220,7 +229,8 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
 
 ftxui::Element render_scene(
     const Swarm& swarm, const Cannon& cannon,
-    const Bullet& alien_bullet, const Bullet& cannon_bullet
+    const Bullet& alien_bullet, const Bullet& cannon_bullet,
+    const Player& player
 ) {
     ftxui::Canvas canvas(
         grid_width * canvas_width_scalar,
@@ -233,7 +243,26 @@ ftxui::Element render_scene(
     if (alien_bullet.is_active()) {
         render_bullet(canvas, alien_bullet);
     }
-    return ftxui::canvas(std::move(canvas)) | ftxui::border;
+    return ftxui::vbox({
+        ftxui::text(game_title) | ftxui::bold | ftxui::center,
+        ftxui::hbox({
+            ftxui::text("Score: ") | ftxui::bold,
+            ftxui::text(std::format("{}", player.get_score())),
+            ftxui::text("  "),
+            ftxui::text("Lives: ") | ftxui::bold,
+            ftxui::text(std::format("{}", player.get_remaining_lives())),
+            ftxui::text("  "),
+            ftxui::text("Rounds Cleared: ") | ftxui::bold,
+            ftxui::text(std::format("{}", player.get_rounds_cleared()))
+        }) | ftxui::center,
+        ftxui::canvas(std::move(canvas)) | ftxui::border | ftxui::center,
+        ftxui::hbox({
+            ftxui::text("←") | ftxui::bold, ftxui::text(" Move Left  "),
+            ftxui::text("→") | ftxui::bold, ftxui::text(" Move Right  "),
+            ftxui::text("SPACE") | ftxui::bold, ftxui::text(" Shoot  "),
+            ftxui::text("Q") | ftxui::bold, ftxui::text(" Quit "),
+        }) | ftxui::center
+    });
 }
 
 void init_event_handling(
@@ -261,14 +290,6 @@ void init_event_handling(
                     }
                     return true;
                 }
-                case 'A':
-                    cannon_direction = Direction::Left;
-                    last_key_press_time = elapsed_time_milliseconds;
-                    return true;
-                case 'D':
-                    cannon_direction = Direction::Right;
-                    last_key_press_time = elapsed_time_milliseconds;
-                    return true;
                 case 'Q':
                     app.Exit();
                     return true;
@@ -317,8 +338,8 @@ void space_invaders() {
     double last_key_press_time = 0.0;
 
     // FTXUI setup
-    auto render_func = [&swarm, &cannon, &alien_bullet, &cannon_bullet] {
-        return render_scene(swarm, cannon, alien_bullet, cannon_bullet);
+    auto render_func = [&swarm, &cannon, &alien_bullet, &cannon_bullet, &player] {
+        return render_scene(swarm, cannon, alien_bullet, cannon_bullet, player);
     };
     ftxui::Component component = ftxui::Renderer(render_func);
     ftxui::ScreenInteractive app = ftxui::ScreenInteractive::FitComponent();
