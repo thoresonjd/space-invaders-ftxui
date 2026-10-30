@@ -123,18 +123,17 @@ public:
     void advance() noexcept;
 
     /**
-     * @brief If an alien within the swarm collides with the given position,
-     *        kill that alien.
-     * @param[in] other_position The position to check for a collision.
-     * @return True if an alien collides with the position, false otherwise.
-     */
-    bool collide(const Coordinate other_position) noexcept;
-
-    /**
      * @brief Determine whether swarm has reached the bottom of the grid/screen.
      * @return True if the alien swarm has reached the bottom, false otherwise.
      */
     bool has_reached_bottom() const noexcept;
+
+    /**
+     * @brief Eliminate an alien within the swarm.
+     * @param[in] position The position of the alien to eliminate.
+     * @return True if an alien was removed from the swarm, false otherwise.
+     */
+    bool kill_alien(const Coordinate& position) noexcept;
 
     /**
      * @brief Retrieve, at random, the position of an alien within the swarm

@@ -37,11 +37,6 @@ public:
     void move(const Direction direction) noexcept;
 
     /**
-     * @brief Determine if the cannon collides with another entity.
-     */
-    bool collide(const Coordinate other_position) noexcept;
-
-    /**
      * @brief Retrieve the cannon's current position.
      * @return The coordiante of the cannon within the game grid.
      */

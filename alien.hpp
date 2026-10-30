@@ -58,12 +58,6 @@ public:
     void move(const Direction direction) noexcept;
 
     /**
-     * @brief If the given position collides with the alien, kill the alien.
-     * @return True if the alien collides with the position, false otherwise.
-     */
-    bool collide(const Coordinate other_position) const noexcept;
-
-    /**
      * @brief Retrieve the species of the alien.
      * @return The alien's species.
      */

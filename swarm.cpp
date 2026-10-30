@@ -93,11 +93,12 @@ void Swarm::move_aliens() noexcept {
     }
 }
 
-bool Swarm::collide(const Coordinate other_position) noexcept {
-    auto has_collided = [other_position](Alien& alien) {
-        return alien.collide(other_position);
+bool Swarm::kill_alien(const Coordinate& position) noexcept {
+    auto alien_located = [position](Alien& alien) {
+        Coordinate alien_pos = alien.get_position();
+        return alien_pos == position;
     };
-    auto it = std::find_if(aliens.begin(), aliens.end(), has_collided);
+    auto it = std::find_if(aliens.begin(), aliens.end(), alien_located);
     if (it != aliens.end()) {
         aliens.erase(it);
         return true;

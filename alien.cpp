@@ -36,10 +36,6 @@ void Alien::move(const Direction direction) noexcept {
     }
 }
 
-bool Alien::collide(const Coordinate other_position) const noexcept {
-    return position.x == other_position.x && position.y == other_position.y;
-}
-
 Alien::Species Alien::get_species() const noexcept {
     return species;
 }

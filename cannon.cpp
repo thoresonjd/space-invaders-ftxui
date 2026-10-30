@@ -32,10 +32,6 @@ void Cannon::move(const Direction direction) noexcept {
     }
 }
 
-bool Cannon::collide(const Coordinate other_position) noexcept {
-    return position.x == other_position.x && position.y == other_position.y;
-}
-
 Coordinate Cannon::get_position() const noexcept {
     return position;
 }

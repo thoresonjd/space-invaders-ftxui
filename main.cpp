@@ -379,15 +379,15 @@ void space_invaders() {
         }
 
         // Collision detection
-        if (cannon_bullet.is_active() && swarm.collide(cannon_bullet.get_position())) {
+        if (cannon_bullet.is_active() && swarm.kill_alien(cannon_bullet.get_position())) {
             cannon_bullet.deactivate();
             player.update_score(10u); // TODO: get score of alien eliminated
             player.update_aliens_eliminated();
-            if (!swarm.get_size()) {
-                app.Exit();
-            }
         }
-        if (alien_bullet.is_active() && cannon.collide(alien_bullet.get_position())) {
+        if (!swarm.get_size()) {
+            app.Exit();
+        }
+        if (alien_bullet.is_active() && alien_bullet.get_position() == cannon.get_position()) {
             app.Exit();
         }
 
