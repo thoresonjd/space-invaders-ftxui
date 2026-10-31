@@ -27,7 +27,7 @@
 namespace {
 
 /**
- * @brief The title of the game, which is displayed.
+ * @brief The title of the game, which is displayed with the game grid.
  */
 const std::string game_title = "Space Invaders";
 
@@ -46,7 +46,7 @@ constexpr std::uint8_t canvas_height_scalar = 4u;
  */
 constexpr Coordinate cannon_starting_position = {
     .x = static_cast<std::uint8_t>(grid_width / 2u),
-    .y = static_cast<std::uint8_t>(grid_height * 0.95f)
+    .y = grid_height - 1u
 };
 
 /**
@@ -56,7 +56,7 @@ constexpr std::chrono::milliseconds cpu_yield_time =
     std::chrono::milliseconds{1};
 
 /**
- * @brief Stop moving the cannon if no input is received within this timeout.
+ * @brief The timeout in which, when exceeded, the cannon stops moving.
  */
 constexpr double cannon_move_timeout = 50.0;
 
@@ -87,7 +87,7 @@ constexpr std::uint8_t bullet_speed = 10u;
 constexpr double swarm_movement_interval = 1'000.0 / swarm_speed;
 
 /**
- * @brief The interval in which the moves moves in milliseconds.
+ * @brief The interval in which the cannon moves in milliseconds.
  */
 constexpr double cannon_movement_interval = 1'000.0 / cannon_speed;
 
@@ -98,7 +98,7 @@ constexpr double bullet_movement_interval = 1'000.0 / bullet_speed;
 
 /**
  * @brief Convert an alien species to a color representation.
- * @param[in] species The type of alien/the alien species.
+ * @param[in] species The type of alien; the alien species.
  * @return The color representing the alien.
  */
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept;

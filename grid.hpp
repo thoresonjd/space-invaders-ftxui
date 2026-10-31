@@ -1,6 +1,6 @@
 /**
  * @file grid.hpp
- * @brief A two-dimensional screen space coordinate system.
+ * @brief A two-dimensional grid space coordinate system.
  * @author Justin Thoreson
  * @date Fall 2026
  */

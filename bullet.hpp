@@ -42,7 +42,7 @@ protected:
 public:
 
     /**
-     * @brief Construct a bullet object.
+     * @brief Construct a Bullet object.
      */
     Bullet() noexcept = default;
 

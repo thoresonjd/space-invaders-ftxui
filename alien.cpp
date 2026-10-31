@@ -11,8 +11,9 @@
 #include <cassert>
 
 Alien::Alien(
-    const Species alien_species, const Coordinate alien_position
-) noexcept: species(alien_species), position(alien_position) {
+    const Species alien_species,
+    const Coordinate starting_position
+) noexcept: species(alien_species), position(starting_position) {
     assert(alien_species != Species::None);
 }
 

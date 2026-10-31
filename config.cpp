@@ -30,7 +30,7 @@ const std::string config_file_header = "SpaceInvaders";
 constexpr std::uint8_t num_required_pairs = 3u;
 
 /**
- * @brief THe string representing the number of starting lives the player has.
+ * @brief The string representing the number of starting lives the player has.
  */
 const std::string player_lives_key = "playerLives";
 
@@ -59,7 +59,7 @@ const std::array<std::string, num_required_pairs> required_keys = {
 constexpr char key_value_delimiter = '=';
 
 /**
- * @breif The maximum number of lives the player can have.
+ * @brief The maximum number of lives the player can have.
  */
 constexpr std::uint8_t max_player_lives = 3u;
 
@@ -76,8 +76,8 @@ constexpr std::uint8_t min_swarm_rows = 3u;
 /**
  * @brief The maximum number of rows in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
-    grid_height / 3u);
+constexpr std::uint8_t max_swarm_rows =
+    static_cast<std::uint8_t>(grid_height / 3u);
 
 /**
  * @brief The default number of rows in the alien swarm.
@@ -92,8 +92,8 @@ constexpr std::uint8_t min_swarm_cols = 1u;
 /**
  * @brief The maximum number of columns in the alien swarm.
  */
-constexpr std::uint8_t max_swarm_cols = static_cast<std::uint8_t>(
-    grid_width / 2u);
+constexpr std::uint8_t max_swarm_cols =
+    static_cast<std::uint8_t>(grid_width / 2u);
 
 /**
  * @brief The default number of columns in the alien swarm.
@@ -129,7 +129,7 @@ std::unordered_map<std::string, std::string> parse_raw_config(
  * @param[in] raw_parsed_config The raw key-value pairs of the configuration.
  */
 void validate_raw_parsed_config(
-    std::unordered_map<std::string, std::string> raw_parsed_config);
+    const std::unordered_map<std::string, std::string>& raw_parsed_config);
 
 /**
  * @brief Parse a uint8_t value from a raw string entry in the configuration.
@@ -214,7 +214,7 @@ std::unordered_map<std::string, std::string> parse_raw_config(
 }
 
 void validate_raw_parsed_config(
-    std::unordered_map<std::string, std::string> raw_parsed_config
+    const std::unordered_map<std::string, std::string>& raw_parsed_config
 ) {
     if (raw_parsed_config.size() != num_required_pairs) {
         throw std::runtime_error("Invalid number of key-value pairs.");
@@ -239,7 +239,7 @@ std::uint8_t parse_uint8_from_config(
             + "\" value: " + raw_value);
     }
     if (parsed_value > max_value) {
-        throw std::runtime_error("Invalid configuration vlaue for \"" + key
+        throw std::runtime_error("Invalid configuration value for \"" + key
             + "\": " + raw_value);
     }
     return static_cast<std::uint8_t>(parsed_value);

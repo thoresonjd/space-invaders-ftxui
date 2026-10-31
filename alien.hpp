@@ -54,10 +54,11 @@ public:
     /**
      * @brief Construct an Alien object.
      * @param[in] alien_species The type/species of the alien.
-     * @param[in] alien_position The alien's starting position.
+     * @param[in] starting_position The alien's starting position.
      */
     Alien(
-        const Species alien_species, const Coordinate alien_position) noexcept;
+        const Species alien_species,
+        const Coordinate starting_position) noexcept;
 
     /**
      * @brief Move the alien in the provided direction.

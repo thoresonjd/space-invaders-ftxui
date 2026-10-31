@@ -8,6 +8,7 @@
 #pragma once
 
 #include <filesystem>
+#include <cstdint>
 
 /**
  * @brief Write the final game results to a formatted text file.

@@ -33,12 +33,12 @@ private:
     /**
      * @brief The minimum number of columns in the alien swarm.
      */
-    static constexpr std::uint8_t min_swarm_columns = 1u;
+    static constexpr std::uint8_t min_swarm_cols = 1u;
 
     /**
      * @brief The maximum number of columns in the alien swarm.
      */
-    static constexpr std::uint8_t max_swarm_columns =
+    static constexpr std::uint8_t max_swarm_cols =
         static_cast<std::uint8_t>(grid_width / 2u);
 
     /**
@@ -59,7 +59,7 @@ private:
     /**
      * @brief The number of columns comprising the swarm.
      */
-    std::uint8_t num_columns;
+    std::uint8_t num_cols;
 
     /**
      * @brief The swarm's current direction of travel.
@@ -77,11 +77,11 @@ private:
      * separate by an empty cell.
      *
      * @param[in] num_swarm_rows The number of rows comprising the swarm.
-     * @param[in] num_swarm_columns The number of columns comprising the swarm.
+     * @param[in] num_swarm_cols The number of columns comprising the swarm.
      * @return A collection of Alien objects: a Swarm.
      */
     void initialize(
-        const std::uint8_t num_rows, const std::uint8_t num_columns) noexcept;
+        const std::uint8_t num_rows, const std::uint8_t num_cols) noexcept;
 
     /**
      * @brief Collectively move the aliens within the swarm.
@@ -111,11 +111,11 @@ public:
     /**
      * @brief Construct a Swarm object.
      * @param[in] num_swarm_rows The number of rows comprising the swarm
-     * @param[in] num_swarm_columns The number of columns comprising the swarm
+     * @param[in] num_swarm_cols The number of columns comprising the swarm
      */
     Swarm(
         const std::uint8_t num_swarm_rows,
-        const std::uint8_t num_swarm_columns) noexcept;
+        const std::uint8_t num_swarm_cols) noexcept;
 
     /**
      * @brief March the alien swarm left, right, or down.

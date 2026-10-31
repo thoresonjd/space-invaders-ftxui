@@ -17,21 +17,21 @@
 #include <random>
 
 Swarm::Swarm(
-    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns
-) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns) {
-    initialize(num_rows, num_columns);
+    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_cols
+) noexcept: num_rows(num_swarm_rows), num_cols(num_swarm_cols) {
+    initialize(num_rows, num_cols);
 }
 
 void Swarm::initialize(
-    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns
+    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_cols
 ) noexcept {
     // Input configuration is validated before the swarm is initialized
     assert(num_swarm_rows >= min_swarm_rows);
     assert(num_swarm_rows <= max_swarm_rows);
-    assert(num_swarm_columns >= min_swarm_columns);
-    assert(num_swarm_columns <= max_swarm_columns);
+    assert(num_swarm_cols >= min_swarm_cols);
+    assert(num_swarm_cols <= max_swarm_cols);
     aliens.reserve(
-        static_cast<std::size_t>(num_swarm_rows * num_swarm_columns));
+        static_cast<std::size_t>(num_swarm_rows * num_swarm_cols));
 
     // Calculate sections
     const std::uint8_t section_base = static_cast<std::uint8_t>(
@@ -60,7 +60,7 @@ void Swarm::initialize(
             species = Alien::Species::Octopus;
         }
         std::uint8_t col_offset = 0u;
-        for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
+        for (std::uint8_t col = 0u; col < num_swarm_cols; col++) {
             Coordinate position = {
                 .x = static_cast<std::uint8_t>(
                     col + swarm_grid_offset + col_offset),
