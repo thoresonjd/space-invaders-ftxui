@@ -47,6 +47,11 @@ public:
     Bullet() noexcept = default;
 
     /**
+     * @brief Destroy a Bullet object.
+     */
+    virtual ~Bullet() noexcept = default;
+
+    /**
      * @brief Fire the bullet.
      * @param[in] starting_position The initial position of the bullet.
      */
@@ -87,6 +92,11 @@ public:
     CannonBullet() noexcept = default;
 
     /**
+     * @brief Destroy a CannonBullet object.
+     */
+    ~CannonBullet() noexcept = default;
+
+    /**
      * @brief Move the bullet upward.
      */
     void move() noexcept override;
@@ -102,6 +112,11 @@ public:
      * @brief Construct an AlienBullet object.
      */
     AlienBullet() noexcept = default;
+
+    /**
+     * @brief Destroy a AlienBullet object.
+     */
+    ~AlienBullet() noexcept = default;
 
     /**
      * @brief Move the bullet downward.

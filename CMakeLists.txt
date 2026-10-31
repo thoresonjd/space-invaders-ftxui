@@ -37,12 +37,17 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 		-std=c++23
 		-Wall -Werror -Wextra -Wpedantic
 		-Wshadow -Wconversion -Wsign-conversion -Wnull-dereference
+		$<$<CONFIG:Debug>:-ggdb>
+		$<$<CONFIG:Release>:-O3>
 	)
 elseif(MSVC)
 	target_compile_options(SpaceInvaders PRIVATE
 		/std:c++latest
-		/Wall /WX /EHsc
-		/wd4820 /wd5045 /wd4668 /wd4865 /wd5039
+		/Wall /WX /EHsc # /O2
+		/wd4710 # Function marked inline was not inlined (/O2 only)
+		/wd4711 # Function was marked inline automatically (/O2 only)
+		/wd4820 # Padding added to struct automatically
+		/wd5045 # Compiler may insert a Spectre mitigation
 	)
 endif()
 

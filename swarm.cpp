@@ -75,16 +75,20 @@ void Swarm::initialize(
 }
 
 void Swarm::advance() noexcept {
-    Coordinate left = get_left();
-    Coordinate right = get_right();
-    if (direction == Direction::Down && right.x >= grid_width - 1u) {
-        direction = Direction::Left;
-    } else if (direction == Direction::Down && left.x <= 0u) {
-        direction = Direction::Right;
-    } else if (right.x >= grid_width - 1u || left.x <= 0u) {
+    const std::uint8_t left_x_coord = get_left().x;
+    const std::uint8_t right_x_coord = get_right().x;
+    constexpr std::uint8_t max_x_coord = grid_width - 1u;
+    if (direction == Direction::Right && right_x_coord >= max_x_coord) {
         direction = Direction::Down;
+        move_aliens();
+        direction = Direction::Left;
+    } else if (direction == Direction::Left && left_x_coord == 0u) {
+        direction = Direction::Down;
+        move_aliens();
+        direction = Direction::Right;
+    } else {
+        move_aliens();
     }
-    move_aliens();
 }
 
 void Swarm::move_aliens() noexcept {
