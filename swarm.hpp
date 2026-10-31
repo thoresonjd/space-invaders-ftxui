@@ -27,8 +27,8 @@ private:
     /**
      * @brief The maximum number of rows in the alien swarm.
      */
-    static constexpr std::uint8_t max_swarm_rows = static_cast<std::uint8_t>(
-        grid_height / 3u);
+    static constexpr std::uint8_t max_swarm_rows =
+        static_cast<std::uint8_t>(grid_height / 3u);
 
     /**
      * @brief The minimum number of columns in the alien swarm.
@@ -38,8 +38,8 @@ private:
     /**
      * @brief The maximum number of columns in the alien swarm.
      */
-    static constexpr std::uint8_t max_swarm_columns = static_cast<std::uint8_t>(
-        grid_width / 2u);
+    static constexpr std::uint8_t max_swarm_columns =
+        static_cast<std::uint8_t>(grid_width / 2u);
 
     /**
      * @brief The offset/margin of the swarm within the grid

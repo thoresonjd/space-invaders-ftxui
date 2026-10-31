@@ -58,7 +58,8 @@ void write_results_to_file(
 ) {
     std::ofstream file(path);
     if (!file) {
-        throw std::runtime_error("Failed to open result file: " + path.string());
+        throw std::runtime_error(
+            "Failed to open result file: " + path.string());
     }
     file.write(
         output_header.data(),

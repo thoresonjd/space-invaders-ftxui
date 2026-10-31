@@ -17,15 +17,13 @@
 #include <random>
 
 Swarm::Swarm(
-    const std::uint8_t num_swarm_rows,
-    const std::uint8_t num_swarm_columns
+    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns
 ) noexcept: num_rows(num_swarm_rows), num_columns(num_swarm_columns) {
     initialize(num_rows, num_columns);
 }
 
 void Swarm::initialize(
-    const std::uint8_t num_swarm_rows,
-    const std::uint8_t num_swarm_columns
+    const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_columns
 ) noexcept {
     // Input configuration is validated before the swarm is initialized
     assert(num_swarm_rows >= min_swarm_rows);
@@ -64,8 +62,10 @@ void Swarm::initialize(
         std::uint8_t col_offset = 0u;
         for (std::uint8_t col = 0u; col < num_swarm_columns; col++) {
             Coordinate position = {
-                .x = static_cast<std::uint8_t>(col + swarm_grid_offset + col_offset),
-                .y = static_cast<std::uint8_t>(row + swarm_grid_offset + row_offset)
+                .x = static_cast<std::uint8_t>(
+                    col + swarm_grid_offset + col_offset),
+                .y = static_cast<std::uint8_t>(
+                    row + swarm_grid_offset + row_offset)
             };
             col_offset++;
             aliens.emplace_back(species, position);

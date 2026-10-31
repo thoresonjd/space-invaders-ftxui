@@ -134,10 +134,11 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
  * @return An FTXUI element representing the scene.
  */
 ftxui::Element render_scene(
-    const Swarm& swarm, const Cannon& cannon,
-    const Bullet& alien_bullet, const Bullet& cannon_bullet,
+    const Swarm& swarm,
+    const Cannon& cannon,
+    const Bullet& alien_bullet,
+    const Bullet& cannon_bullet,
     const Player& player);
-
 
 /**
  * @brief Initializes FTXUI event/input handling.
@@ -228,8 +229,10 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
 }
 
 ftxui::Element render_scene(
-    const Swarm& swarm, const Cannon& cannon,
-    const Bullet& alien_bullet, const Bullet& cannon_bullet,
+    const Swarm& swarm,
+    const Cannon& cannon,
+    const Bullet& alien_bullet,
+    const Bullet& cannon_bullet,
     const Player& player
 ) {
     ftxui::Canvas canvas(
@@ -329,6 +332,7 @@ void space_invaders() {
     // Time setup
     using hirez_clock = std::chrono::high_resolution_clock;
     using time_point = std::chrono::time_point<hirez_clock>;
+    using duration = std::chrono::duration<double, std::milli>;
     double delta_time_milliseconds = 0.0;
     double elapsed_time_milliseconds = 0.0;
     double last_swarm_move_time = 0.0;
@@ -338,7 +342,9 @@ void space_invaders() {
     double last_key_press_time = 0.0;
 
     // FTXUI setup
-    auto render_func = [&swarm, &cannon, &alien_bullet, &cannon_bullet, &player] {
+    auto render_func = [
+        &swarm, &cannon, &alien_bullet, &cannon_bullet, &player
+    ] {
         return render_scene(swarm, cannon, alien_bullet, cannon_bullet, player);
     };
     ftxui::Component component = ftxui::Renderer(render_func);
@@ -355,7 +361,7 @@ void space_invaders() {
         // Time calculation
         time_point current_frame = hirez_clock::now();
         delta_time_milliseconds =
-            (std::chrono::duration<double, std::milli>(current_frame - last_frame)).count();
+            (duration(current_frame - last_frame)).count();
         elapsed_time_milliseconds += delta_time_milliseconds;
         last_frame = current_frame;
 
@@ -363,7 +369,9 @@ void space_invaders() {
         loop.RunOnce();
 
         // Update swarm
-        if (elapsed_time_milliseconds - last_swarm_move_time >= swarm_movement_interval) {
+        if (elapsed_time_milliseconds - last_swarm_move_time 
+            >= swarm_movement_interval
+        ) {
             swarm.advance();
             last_swarm_move_time += swarm_movement_interval;
         }
@@ -372,12 +380,15 @@ void space_invaders() {
         }
 
         // Update cannon
-        if (cannon_direction != Direction::None) {
-            if (elapsed_time_milliseconds - last_key_press_time > cannon_move_timeout) {
-                cannon_direction = Direction::None;
-            }
+        if (cannon_direction != Direction::None
+            && elapsed_time_milliseconds - last_key_press_time
+            > cannon_move_timeout
+        ) {
+            cannon_direction = Direction::None;
         }
-        if (elapsed_time_milliseconds - last_cannon_move_time >= cannon_movement_interval) {
+        if (elapsed_time_milliseconds - last_cannon_move_time
+            >= cannon_movement_interval
+        ) {
             if (cannon_direction != Direction::None) {
                 cannon.move(cannon_direction);
             }
@@ -385,17 +396,22 @@ void space_invaders() {
         }
 
         // Update bullets
-        if (elapsed_time_milliseconds - last_cannon_bullet_move_time >= bullet_movement_interval) {
+        if (elapsed_time_milliseconds - last_cannon_bullet_move_time
+            >= bullet_movement_interval
+        ) {
             if (cannon_bullet.is_active()) {
                 cannon_bullet.move(Direction::Up);
             }
             last_cannon_bullet_move_time += bullet_movement_interval;
         }
-        if (elapsed_time_milliseconds - last_alien_bullet_move_time >= bullet_movement_interval) {
+        if (elapsed_time_milliseconds - last_alien_bullet_move_time
+            >= bullet_movement_interval
+        ) {
             if (alien_bullet.is_active()) {
                 alien_bullet.move(Direction::Down);
             } else {
-                Coordinate random_alien_pos = swarm.get_random_unobstructed_alien_position();
+                Coordinate random_alien_pos =
+                    swarm.get_random_unobstructed_alien_position();
                 random_alien_pos.y++;
                 alien_bullet.fire(random_alien_pos);
             }
@@ -404,7 +420,8 @@ void space_invaders() {
 
         // Collision detection
         if (cannon_bullet.is_active()) {
-            const Alien::Species species = swarm.kill_alien(cannon_bullet.get_position());
+            const Alien::Species species =
+                swarm.kill_alien(cannon_bullet.get_position());
             if (species != Alien::Species::None) {
                 cannon_bullet.deactivate();
                 player.update_score(Alien::species_to_score(species));
@@ -414,7 +431,9 @@ void space_invaders() {
             player.clear_round();
             app.Exit();
         }
-        if (alien_bullet.is_active() && alien_bullet.get_position() == cannon.get_position()) {
+        if (alien_bullet.is_active()
+            && alien_bullet.get_position() == cannon.get_position()
+        ) {
             alien_bullet.deactivate();
             cannon.reset_position();
             player.lose_life();
