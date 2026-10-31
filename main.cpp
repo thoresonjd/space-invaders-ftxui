@@ -411,6 +411,7 @@ void space_invaders() {
             }
         }
         if (!swarm.get_size()) {
+            player.clear_round();
             app.Exit();
         }
         if (alien_bullet.is_active() && alien_bullet.get_position() == cannon.get_position()) {
@@ -430,8 +431,6 @@ void space_invaders() {
     }
 
     // Output results to file
-    // TEMP: artificially update player's rounds completed
-    player.update_rounds_cleared();
     const std::filesystem::path output_file("results.txt");
     write_results_to_file(
         output_file, static_cast<float>(elapsed_time_milliseconds / 1'000.0),

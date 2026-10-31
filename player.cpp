@@ -18,6 +18,10 @@ void Player::lose_life() noexcept {
     lives--;
 }
 
+void Player::clear_round() noexcept {
+    rounds_cleared++;
+}
+
 void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score == max_player_score) {
         return;
@@ -26,10 +30,6 @@ void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score > max_player_score) {
         score = max_player_score;
     }
-}
-
-void Player::update_rounds_cleared() noexcept {
-    rounds_cleared++;
 }
 
 std::uint32_t Player::get_score() const noexcept {

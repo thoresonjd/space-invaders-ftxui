@@ -56,15 +56,15 @@ public:
     void lose_life() noexcept;
 
     /**
+     * @brief Increment the number of rounds cleared by the player.
+     */
+    void clear_round() noexcept;
+
+    /**
      * @brief Update the player score by adding a provided value.
      * @param[in] score_addend The number to add to the player's score.
      */
     void update_score(const std::uint8_t score_addend) noexcept;
-
-    /**
-     * @brief Increment the number of rounds cleared by the player.
-     */
-    void update_rounds_cleared() noexcept;
 
     /**
      * @brief Retrieve the player's current score.
