@@ -136,8 +136,8 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
 ftxui::Element render_scene(
     const Swarm& swarm,
     const Cannon& cannon,
-    const Bullet& alien_bullet,
-    const Bullet& cannon_bullet,
+    const AlienBullet& alien_bullet,
+    const CannonBullet& cannon_bullet,
     const Player& player);
 
 /**
@@ -231,8 +231,8 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
 ftxui::Element render_scene(
     const Swarm& swarm,
     const Cannon& cannon,
-    const Bullet& alien_bullet,
-    const Bullet& cannon_bullet,
+    const AlienBullet& alien_bullet,
+    const CannonBullet& cannon_bullet,
     const Player& player
 ) {
     ftxui::Canvas canvas(
@@ -326,8 +326,8 @@ void space_invaders() {
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
     Direction cannon_direction = Direction::None;
-    Bullet cannon_bullet(Bullet::Category::Cannon);
-    Bullet alien_bullet(Bullet::Category::Alien);
+    CannonBullet cannon_bullet;
+    AlienBullet alien_bullet;
 
     // Time setup
     using hirez_clock = std::chrono::high_resolution_clock;
@@ -400,7 +400,7 @@ void space_invaders() {
             >= bullet_movement_interval
         ) {
             if (cannon_bullet.is_active()) {
-                cannon_bullet.move(Direction::Up);
+                cannon_bullet.move();
             }
             last_cannon_bullet_move_time += bullet_movement_interval;
         }
@@ -408,7 +408,7 @@ void space_invaders() {
             >= bullet_movement_interval
         ) {
             if (alien_bullet.is_active()) {
-                alien_bullet.move(Direction::Down);
+                alien_bullet.move();
             } else {
                 Coordinate random_alien_pos =
                     swarm.get_random_unobstructed_alien_position();
