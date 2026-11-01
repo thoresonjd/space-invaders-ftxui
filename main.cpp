@@ -353,6 +353,8 @@ void handle_collision(
     if (!swarm.get_size()) {
         player.clear_round();
         cannon.reset_position();
+        cannon_bullet.deactivate();
+        alien_bullet.deactivate();
         swarm.repopulate();
     }
     else if (alien_bullet.is_active()
