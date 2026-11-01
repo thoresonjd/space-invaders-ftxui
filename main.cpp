@@ -385,8 +385,8 @@ void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
     cell.character = "█";
     const std::size_t num_aliens = swarm.get_size();
     for (std::size_t i = 0u; i < num_aliens; i++) {
-        Coordinate alien_pos = swarm.get_alien_position(i);
-        Alien::Species alien_species = swarm.get_alien_species(i);
+        const Coordinate alien_pos = swarm.get_alien_position(i);
+        const Alien::Species alien_species = swarm.get_alien_species(i);
         assert(alien_species != Alien::Species::None);
         cell.foreground_color = alien_species_to_color(alien_species);
         canvas.DrawCell(
@@ -400,7 +400,7 @@ void render_cannon(ftxui::Canvas& canvas, const Cannon& cannon) {
     ftxui::Cell cell;
     cell.foreground_color = ftxui::Color::LightGreen;
     cell.character = "█";
-    Coordinate cannon_pos = cannon.get_position();
+    const Coordinate cannon_pos = cannon.get_position();
     canvas.DrawCell(
         cannon_pos.x * canvas_width_scalar,
         cannon_pos.y * canvas_height_scalar,
@@ -411,7 +411,7 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
     ftxui::Cell cell;
     cell.foreground_color = ftxui::Color::White;
     cell.character = '|';
-    Coordinate bullet_pos = bullet.get_position();
+    const Coordinate bullet_pos = bullet.get_position();
     canvas.DrawCell(
         bullet_pos.x * canvas_width_scalar,
         bullet_pos.y * canvas_height_scalar,
