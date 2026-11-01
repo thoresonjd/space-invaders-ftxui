@@ -523,7 +523,8 @@ void try_space_invaders() {
         const std::filesystem::path output_file("results.txt");
         write_results_to_file(
             output_file, player.get_elapsed_time() / millis_per_second,
-            player.get_score(), player.get_rounds_cleared());
+            player.get_score(), player.get_aliens_eliminated(),
+            player.get_rounds_cleared());
 
     } catch (const std::exception& e) {
         std::println("Exception thrown: {}", e.what());

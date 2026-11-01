@@ -30,6 +30,7 @@ void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score > max_player_score) {
         score = max_player_score;
     }
+    aliens_eliminated++;
 }
 
 void Player::update_elapsed_time(const double milliseconds_addend) noexcept {
@@ -47,6 +48,10 @@ double Player::get_elapsed_time() const noexcept {
 
 std::uint32_t Player::get_rounds_cleared() const noexcept {
     return rounds_cleared;
+}
+
+std::uint32_t Player::get_aliens_eliminated() const noexcept {
+    return aliens_eliminated;
 }
 
 std::uint8_t Player::get_remaining_lives() const noexcept {
