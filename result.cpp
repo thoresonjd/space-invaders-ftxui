@@ -52,7 +52,7 @@ std::chrono::year_month_day get_date();
 
 void write_results_to_file(
     const std::filesystem::path& path,
-    const float elapsed_time_seconds,
+    const double elapsed_time_seconds,
     const std::uint32_t player_score,
     const std::uint32_t player_rounds_cleared
 ) {
@@ -66,7 +66,8 @@ void write_results_to_file(
         static_cast<std::streamsize>(output_header.size()));
     file << '\n' << date_label << ": " << get_date();
     file << '\n' << elapsed_time_label << ": "
-        << static_cast<int>(elapsed_time_seconds) << ' ' << time_units_label;
+        << static_cast<std::uint64_t>(elapsed_time_seconds) << ' '
+        << time_units_label;
     file << '\n' << player_score_label << ": " << player_score;
     file << '\n' << player_rounds_cleared_label
         << ": " << player_rounds_cleared << '\n';

@@ -42,6 +42,11 @@ private:
      */
     std::uint32_t aliens_eliminated = 0u;
 
+    /**
+     * @brief The amount of time played in milliseconds.
+     */
+    double elapsed_time_milliseconds = 0.0;
+
 public:
 
     /**
@@ -67,10 +72,22 @@ public:
     void update_score(const std::uint8_t score_addend) noexcept;
 
     /**
+     * @brief Update the player's time played by adding a millisecond value.
+     * @param[in] milliseconds_addend The number of milliseconds to add.
+     */
+    void update_elapsed_time(const double milliseconds_addend) noexcept;
+
+    /**
      * @brief Retrieve the player's current score.
      * @return The player's score.
      */
     std::uint32_t get_score() const noexcept;
+
+    /**
+     * @brief Retrieve the player's time played in milliseconds.
+     * @return The time played.
+     */
+    double get_elapsed_time() const noexcept;
 
     /**
      * @brief Retrieve the player's number of rounds cleared.

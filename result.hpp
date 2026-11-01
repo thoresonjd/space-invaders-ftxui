@@ -19,7 +19,7 @@
  */
 void write_results_to_file(
     const std::filesystem::path& path,
-    const float elapsed_time_seconds,
+    const double elapsed_time_seconds,
     const std::uint32_t player_score,
     const std::uint32_t player_rounds_cleared);
 

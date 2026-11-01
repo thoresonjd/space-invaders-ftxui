@@ -82,19 +82,24 @@ constexpr std::uint8_t cannon_speed = 15u;
 constexpr std::uint8_t bullet_speed = 10u;
 
 /**
+ * @brief The number of milliseconds per second.
+ */
+constexpr double millis_per_second = 1'000.0;
+
+/**
  * @brief The interval in which the alien swarm moves in milliseconds.
  */
-constexpr double swarm_movement_interval = 1'000.0 / swarm_speed;
+constexpr double swarm_movement_interval = millis_per_second / swarm_speed;
 
 /**
  * @brief The interval in which the cannon moves in milliseconds.
  */
-constexpr double cannon_movement_interval = 1'000.0 / cannon_speed;
+constexpr double cannon_movement_interval = millis_per_second / cannon_speed;
 
 /**
  * @brief The interval in which a bullet moves in milliseconds.
  */
-constexpr double bullet_movement_interval = 1'000.0 / bullet_speed;
+constexpr double bullet_movement_interval = millis_per_second / bullet_speed;
 
 /**
  * @brief Convert an alien species to a color representation.
@@ -161,18 +166,21 @@ void init_event_handling(
     double& elapsed_time_milliseconds);
 
 /**
- * @brief Run the Space Invaders game.
+ * @brief Run the Space Invaders game and catch any exceptions thrown.
  */
-void space_invaders();
+void try_space_invaders();
+
+/**
+ * @brief Run the Space Invaders game.
+ * @param[in,out] player The player's data.
+ * @param[in] config The Space Invaders game configuration.
+ */
+void space_invaders(Player& player, const SpaceInvadersConfig config);
 
 } // anonymous namespace
 
 int main() {
-    try {
-        space_invaders();
-    } catch (const std::exception& e) {
-        std::println("Exception thrown: {}", e.what());
-    }
+    try_space_invaders();
     return 0;
 }
 
@@ -318,11 +326,30 @@ void init_event_handling(
     component = ftxui::CatchEvent(component, on_event);
 }
 
-void space_invaders() {
-    // Initialize from file
-    const std::filesystem::path config_file("config.txt");
-    SpaceInvadersConfig config = parse_config(config_file);
-    Player player(config.num_player_lives);
+void try_space_invaders() {
+    try {
+
+        // Parse Space Invaders configuration from file
+        const std::filesystem::path config_file("config.txt");
+        SpaceInvadersConfig config = parse_config(config_file);
+        Player player(config.num_player_lives);
+
+        // Play Space Invaders
+        space_invaders(player, config);
+
+        // Output results to file
+        const std::filesystem::path output_file("results.txt");
+        write_results_to_file(
+            output_file, player.get_elapsed_time() / millis_per_second,
+            player.get_score(), player.get_rounds_cleared());
+
+    } catch (const std::exception& e) {
+        std::println("Exception thrown: {}", e.what());
+    }
+}
+
+void space_invaders(Player& player, const SpaceInvadersConfig config) {
+    // Entity setup
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
     Direction cannon_direction = Direction::None;
@@ -429,9 +456,10 @@ void space_invaders() {
         }
         if (!swarm.get_size()) {
             player.clear_round();
-            app.Exit();
+            cannon.reset_position();
+            swarm.repopulate();
         }
-        if (alien_bullet.is_active()
+        else if (alien_bullet.is_active()
             && alien_bullet.get_position() == cannon.get_position()
         ) {
             alien_bullet.deactivate();
@@ -448,12 +476,7 @@ void space_invaders() {
         // Reduce CPU utilization with small yield time
         std::this_thread::sleep_for(cpu_yield_time);
     }
-
-    // Output results to file
-    const std::filesystem::path output_file("results.txt");
-    write_results_to_file(
-        output_file, static_cast<float>(elapsed_time_milliseconds / 1'000.0),
-        player.get_score(), player.get_rounds_cleared());
+    player.update_elapsed_time(elapsed_time_milliseconds);
 }
 
 } // anonymous namespace

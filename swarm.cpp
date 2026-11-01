@@ -19,10 +19,10 @@
 Swarm::Swarm(
     const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_cols
 ) noexcept: num_rows(num_swarm_rows), num_cols(num_swarm_cols) {
-    initialize(num_rows, num_cols);
+    populate(num_rows, num_cols);
 }
 
-void Swarm::initialize(
+void Swarm::populate(
     const std::uint8_t num_swarm_rows, const std::uint8_t num_swarm_cols
 ) noexcept {
     // Input configuration is validated before the swarm is initialized
@@ -116,6 +116,11 @@ bool Swarm::has_reached_bottom() const noexcept {
         return false;
     }
     return get_bottom().y >= grid_height - 1u;
+}
+
+void Swarm::repopulate() noexcept {
+    assert(aliens.empty());
+    populate(num_rows, num_cols);
 }
 
 Coordinate Swarm::get_random_unobstructed_alien_position() const noexcept {

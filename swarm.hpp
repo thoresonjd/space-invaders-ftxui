@@ -67,7 +67,7 @@ private:
     Direction direction = Direction::Right;
 
     /**
-     * @brief Create a swarm of alien invaders.
+     * @brief Populate the swarm with alien invaders.
      *
      * Each alien in the swarm occupies a cell in a grid of rows and columns.
      *
@@ -80,8 +80,9 @@ private:
      * @param[in] num_swarm_cols The number of columns comprising the swarm.
      * @return A collection of Alien objects: a Swarm.
      */
-    void initialize(
-        const std::uint8_t num_rows, const std::uint8_t num_cols) noexcept;
+    void populate(
+        const std::uint8_t num_swarm_rows,
+        const std::uint8_t num_swarm_cols) noexcept;
 
     /**
      * @brief Collectively move the aliens within the swarm.
@@ -134,6 +135,11 @@ public:
      * @return The species of the alien that was removed.
      */
     Alien::Species kill_alien(const Coordinate& position) noexcept;
+
+    /**
+     * @brief Repopulate the alien swarm.
+     */
+    void repopulate() noexcept;
 
     /**
      * @brief Retrieve, at random, the position of an alien within the swarm
