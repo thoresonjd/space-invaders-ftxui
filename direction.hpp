@@ -10,7 +10,7 @@
 #include <cstdint>
 
 /**
- * @brief Enumeration of all directions in which an alien can travel.
+ * @brief Enumeration of all directions entities may travel.
  */
 enum class Direction {
     None,

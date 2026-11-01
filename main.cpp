@@ -56,26 +56,26 @@ constexpr std::chrono::milliseconds cpu_yield_time =
     std::chrono::milliseconds{1};
 
 /**
- * @brief The timeout in which, when exceeded, the cannon stops moving.
+ * @brief The timeout threshold after which the cannon stops moving.
  */
 constexpr double cannon_move_timeout = 50.0;
 
 /**
- * @brief The speed in which the alien swarm travels across the grid.
+ * @brief The speed at which the alien swarm travels across the grid.
  *
  * Units are in grid cells per second.
  */
 constexpr std::uint8_t swarm_speed = 4u;
 
 /**
- * @brief The speed in which the cannon travels horizontally across the grid.
+ * @brief The speed at which the cannon travels horizontally across the grid.
  *
  * Units are in grid cells per second.
  */
 constexpr std::uint8_t cannon_speed = 15u;
 
 /**
- * @brief The speed in which a bullet travels across the grid.
+ * @brief The speed at which a bullet travels across the grid.
  *
  * Units are in grid cells per second.
  */
@@ -87,17 +87,17 @@ constexpr std::uint8_t bullet_speed = 10u;
 constexpr double millis_per_second = 1'000.0;
 
 /**
- * @brief The interval in which the alien swarm moves in milliseconds.
+ * @brief The interval at which the alien swarm moves in milliseconds.
  */
 constexpr double swarm_movement_interval = millis_per_second / swarm_speed;
 
 /**
- * @brief The interval in which the cannon moves in milliseconds.
+ * @brief The interval at which the cannon moves in milliseconds.
  */
 constexpr double cannon_movement_interval = millis_per_second / cannon_speed;
 
 /**
- * @brief The interval in which a bullet moves in milliseconds.
+ * @brief The interval at which a bullet moves in milliseconds.
  */
 constexpr double bullet_movement_interval = millis_per_second / bullet_speed;
 

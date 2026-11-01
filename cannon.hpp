@@ -48,7 +48,7 @@ public:
 
     /**
      * @brief Retrieve the cannon's current position.
-     * @return The coordiante of the cannon within the game grid.
+     * @return The coordinate of the cannon within the game grid.
      */
     Coordinate get_position() const noexcept;
 };

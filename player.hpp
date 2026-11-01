@@ -97,7 +97,7 @@ public:
 
     /**
      * @brief Retrieve the player's number of aliens eliminated.
-     * @return The player's number of aliens eliminated;
+     * @return The player's number of aliens eliminated.
      */
     std::uint32_t get_aliens_eliminated() const noexcept;
 

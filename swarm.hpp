@@ -42,7 +42,7 @@ private:
         static_cast<std::uint8_t>(grid_width / 2u);
 
     /**
-     * @brief The offset/margin of the swarm within the grid
+     * @brief The offset/margin of the swarm within the grid.
      */
     static constexpr std::uint8_t swarm_grid_offset = 1u;
 
@@ -73,12 +73,11 @@ private:
      *
      * A swarm is comprised of sections, and the number of sections is equal to
      * the number of alien types in the swarm. Each section contains one or more
-     * rows and is comprised of a single alien type. Aliens within the swarm are
-     * separate by an empty cell.
+     * rows and is comprised of a single alien species. Aliens within the swarm
+     * are separated by an empty cell.
      *
      * @param[in] num_swarm_rows The number of rows comprising the swarm.
      * @param[in] num_swarm_cols The number of columns comprising the swarm.
-     * @return A collection of Alien objects: a Swarm.
      */
     void populate(
         const std::uint8_t num_swarm_rows,
@@ -111,8 +110,8 @@ public:
 
     /**
      * @brief Construct a Swarm object.
-     * @param[in] num_swarm_rows The number of rows comprising the swarm
-     * @param[in] num_swarm_cols The number of columns comprising the swarm
+     * @param[in] num_swarm_rows The number of rows comprising the swarm.
+     * @param[in] num_swarm_cols The number of columns comprising the swarm.
      */
     Swarm(
         const std::uint8_t num_swarm_rows,

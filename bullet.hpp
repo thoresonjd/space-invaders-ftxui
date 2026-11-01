@@ -100,7 +100,7 @@ public:
     AlienBullet() noexcept = default;
 
     /**
-     * @brief Destroy a AlienBullet object.
+     * @brief Destroy an AlienBullet object.
      */
     ~AlienBullet() noexcept = default;
 

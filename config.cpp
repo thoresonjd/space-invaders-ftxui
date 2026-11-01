@@ -39,7 +39,7 @@ const std::string player_lives_key = "playerLives";
  */
 const std::string swarm_rows_key = "swarmRows";
 
-/*
+/**
  * @brief The string representing the number of columns in the alien swarm.
  */
 const std::string swarm_cols_key = "swarmCols";
