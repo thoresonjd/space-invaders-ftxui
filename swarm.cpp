@@ -121,6 +121,7 @@ bool Swarm::has_reached_bottom() const noexcept {
 void Swarm::repopulate() noexcept {
     assert(aliens.empty());
     populate(num_rows, num_cols);
+    direction = Direction::Right;
 }
 
 Coordinate Swarm::get_random_unobstructed_alien_position() const noexcept {
