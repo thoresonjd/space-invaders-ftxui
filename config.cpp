@@ -90,7 +90,7 @@ constexpr std::uint8_t max_swarm_rows =
  * @brief The maximum number of columns in the alien swarm.
  */
 constexpr std::uint8_t max_swarm_cols =
-    static_cast<std::uint8_t>(grid_width / 2u);
+    static_cast<std::uint8_t>(grid_width / 3u);
 
 /**
  * @brief The default number of rows in the alien swarm.

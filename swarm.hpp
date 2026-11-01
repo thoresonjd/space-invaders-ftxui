@@ -39,7 +39,7 @@ private:
      * @brief The maximum number of columns in the alien swarm.
      */
     static constexpr std::uint8_t max_swarm_cols =
-        static_cast<std::uint8_t>(grid_width / 2u);
+        static_cast<std::uint8_t>(grid_width / 3u);
 
     /**
      * @brief The offset/margin of the swarm within the grid.
