@@ -102,6 +102,77 @@ constexpr double cannon_movement_interval = millis_per_second / cannon_speed;
 constexpr double bullet_movement_interval = millis_per_second / bullet_speed;
 
 /**
+ * @brief Update the alien swarm.
+ * @param[in,out] swarm The alien swarm.
+ * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
+ * @param[in,out] last_swarm_move_time The last time the swarm moved.
+ * @param[in,out] is_game_over Whether the game should end or not.
+ */
+void update_swarm(
+    Swarm& swarm,
+    const double elapsed_time_milliseconds,
+    double& last_swarm_move_time,
+    bool& is_game_over) noexcept;
+
+/**
+ * @brief Update the cannon.
+ * @param[in,out] cannon The cannon.
+ * @param[in,out] cannon_direction The cannon's direction of travel.
+ * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
+ * @param[in] last_key_press_time The last time a keyboard key was pressed.
+ * @param[in,out] last_cannon_move_time The last time the cannon moved.
+ */
+void update_cannon(
+    Cannon& cannon,
+    Direction& cannon_direction,
+    const double elapsed_time_milliseconds,
+    const double last_key_press_time,
+    double& last_cannon_move_time) noexcept;
+
+/**
+ * @brief Update the bullet fired by the cannon.
+ * @param[in,out] cannon_bullet The bullet fired by the cannon.
+ * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
+ * @param[in,out] last_cannon_bullet_move_time The last time the bullet moved.
+ */
+void update_cannon_bullet(
+    CannonBullet& cannon_bullet,
+    const double elapsed_time_milliseconds,
+    double& last_cannon_bullet_move_time) noexcept;
+
+/**
+ * @brief Update the bullet fired by an alien.
+ * @param[in,out] alien_bullet The bullet fired by an alien within the swarm.
+ * @param[in] swarm The alien swarm.
+ * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
+ * @param[in,out] last_alien_bullet_move_time The last time the bullet moved.
+ */
+void update_alien_bullet(
+    AlienBullet& alien_bullet,
+    const Swarm& swarm,
+    const double elapsed_time_milliseconds,
+    double& last_alien_bullet_move_time) noexcept;
+
+/**
+ * @brief Detect and process collision between entities.
+ * @param[in,out] cannon The cannon.
+ * @param[in,out] swarm The alien swarm.
+ * @param[in,out] cannon_bullet The bullet fired by the cannon.
+ * @param[in,out] alien_bullet The bullet fired by an alien within the swarm.
+ * @param[in,out] player The player's data.
+ * @param[in,out] is_game_over Whether the game should end or not.
+ * @param[in,out] app The FTXUI application.
+ */
+void handle_collision(
+    Cannon& cannon,
+    Swarm& swarm,
+    CannonBullet& cannon_bullet,
+    AlienBullet& alien_bullet,
+    Player& player,
+    bool& is_game_over,
+    ftxui::ScreenInteractive& app) noexcept;
+
+/**
  * @brief Convert an alien species to a color representation.
  * @param[in] species The type of alien; the alien species.
  * @return The color representing the alien.
@@ -185,6 +256,117 @@ int main() {
 }
 
 namespace {
+
+void update_swarm(
+    Swarm& swarm,
+    const double elapsed_time_milliseconds,
+    double& last_swarm_move_time,
+    bool& is_game_over
+) noexcept {
+    if (elapsed_time_milliseconds - last_swarm_move_time
+        >= swarm_movement_interval
+    ) {
+        swarm.advance();
+        last_swarm_move_time += swarm_movement_interval;
+    }
+    if (!is_game_over && swarm.has_reached_bottom()) {
+        is_game_over = true;
+    }
+}
+
+void update_cannon(
+    Cannon& cannon,
+    Direction& cannon_direction,
+    const double elapsed_time_milliseconds,
+    const double last_key_press_time,
+    double& last_cannon_move_time
+) noexcept {
+    if (cannon_direction != Direction::None
+        && elapsed_time_milliseconds - last_key_press_time
+        > cannon_move_timeout
+    ) {
+        cannon_direction = Direction::None;
+    }
+    if (elapsed_time_milliseconds - last_cannon_move_time
+        >= cannon_movement_interval
+    ) {
+        if (cannon_direction != Direction::None) {
+            cannon.move(cannon_direction);
+        }
+        last_cannon_move_time += cannon_movement_interval;
+    }
+}
+
+void update_cannon_bullet(
+    CannonBullet& cannon_bullet,
+    const double elapsed_time_milliseconds,
+    double& last_cannon_bullet_move_time
+) noexcept {
+    if (elapsed_time_milliseconds - last_cannon_bullet_move_time
+        >= bullet_movement_interval
+    ) {
+        if (cannon_bullet.is_active()) {
+            cannon_bullet.move();
+        }
+        last_cannon_bullet_move_time += bullet_movement_interval;
+    }
+}
+
+void update_alien_bullet(
+    AlienBullet& alien_bullet,
+    const Swarm& swarm,
+    const double elapsed_time_milliseconds,
+    double& last_alien_bullet_move_time
+) noexcept {
+    if (elapsed_time_milliseconds - last_alien_bullet_move_time
+        >= bullet_movement_interval
+    ) {
+        if (alien_bullet.is_active()) {
+            alien_bullet.move();
+        } else {
+            Coordinate random_alien_pos =
+                swarm.get_random_unobstructed_alien_position();
+            random_alien_pos.y++;
+            alien_bullet.fire(random_alien_pos);
+        }
+        last_alien_bullet_move_time += bullet_movement_interval;
+    }
+}
+
+void handle_collision(
+    Cannon& cannon,
+    Swarm& swarm,
+    CannonBullet& cannon_bullet,
+    AlienBullet& alien_bullet,
+    Player& player,
+    bool& is_game_over,
+    ftxui::ScreenInteractive& app
+) noexcept {
+    if (cannon_bullet.is_active()) {
+        const Alien::Species species =
+            swarm.kill_alien(cannon_bullet.get_position());
+        if (species != Alien::Species::None) {
+            cannon_bullet.deactivate();
+            player.update_score(Alien::species_to_score(species));
+        }
+    }
+    if (!swarm.get_size()) {
+        player.clear_round();
+        cannon.reset_position();
+        swarm.repopulate();
+    }
+    else if (alien_bullet.is_active()
+        && alien_bullet.get_position() == cannon.get_position()
+    ) {
+        alien_bullet.deactivate();
+        cannon.reset_position();
+        player.lose_life();
+        if (!player.get_remaining_lives()) {
+            app.Exit();
+            is_game_over = true;
+        }
+    }
+}
 
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
     assert(species != Alien::Species::None);
@@ -395,82 +577,26 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
         // Handle input and render visuals
         loop.RunOnce();
 
-        // Update swarm
-        if (elapsed_time_milliseconds - last_swarm_move_time 
-            >= swarm_movement_interval
-        ) {
-            swarm.advance();
-            last_swarm_move_time += swarm_movement_interval;
-        }
-        if (!is_game_over && swarm.has_reached_bottom()) {
-            is_game_over = true;
-        }
-
-        // Update cannon
-        if (cannon_direction != Direction::None
-            && elapsed_time_milliseconds - last_key_press_time
-            > cannon_move_timeout
-        ) {
-            cannon_direction = Direction::None;
-        }
-        if (elapsed_time_milliseconds - last_cannon_move_time
-            >= cannon_movement_interval
-        ) {
-            if (cannon_direction != Direction::None) {
-                cannon.move(cannon_direction);
-            }
-            last_cannon_move_time += cannon_movement_interval;
-        }
-
-        // Update bullets
-        if (elapsed_time_milliseconds - last_cannon_bullet_move_time
-            >= bullet_movement_interval
-        ) {
-            if (cannon_bullet.is_active()) {
-                cannon_bullet.move();
-            }
-            last_cannon_bullet_move_time += bullet_movement_interval;
-        }
-        if (elapsed_time_milliseconds - last_alien_bullet_move_time
-            >= bullet_movement_interval
-        ) {
-            if (alien_bullet.is_active()) {
-                alien_bullet.move();
-            } else {
-                Coordinate random_alien_pos =
-                    swarm.get_random_unobstructed_alien_position();
-                random_alien_pos.y++;
-                alien_bullet.fire(random_alien_pos);
-            }
-            last_alien_bullet_move_time += bullet_movement_interval;
-        }
+        // Update entities
+        update_swarm(
+            swarm, elapsed_time_milliseconds,
+            last_swarm_move_time, is_game_over);
+        update_cannon(
+            cannon, cannon_direction, elapsed_time_milliseconds,
+            last_key_press_time, last_cannon_move_time);
+        update_cannon_bullet(
+            cannon_bullet, elapsed_time_milliseconds,
+            last_cannon_bullet_move_time);
+        update_alien_bullet(
+            alien_bullet, swarm, elapsed_time_milliseconds,
+            last_alien_bullet_move_time);
 
         // Collision detection
-        if (cannon_bullet.is_active()) {
-            const Alien::Species species =
-                swarm.kill_alien(cannon_bullet.get_position());
-            if (species != Alien::Species::None) {
-                cannon_bullet.deactivate();
-                player.update_score(Alien::species_to_score(species));
-            }
-        }
-        if (!swarm.get_size()) {
-            player.clear_round();
-            cannon.reset_position();
-            swarm.repopulate();
-        }
-        else if (alien_bullet.is_active()
-            && alien_bullet.get_position() == cannon.get_position()
-        ) {
-            alien_bullet.deactivate();
-            cannon.reset_position();
-            player.lose_life();
-            if (!player.get_remaining_lives()) {
-                app.Exit();
-            }
-        }
+        handle_collision(
+            cannon, swarm, cannon_bullet, alien_bullet,
+            player, is_game_over, app);
 
-        // Flush output buffer
+        // Post an event to trigger a redraw for each frame
         app.PostEvent(ftxui::Event::Custom);
 
         // Reduce CPU utilization with small yield time
