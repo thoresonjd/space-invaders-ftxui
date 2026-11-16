@@ -78,11 +78,6 @@ public:
     CannonBullet() noexcept = default;
 
     /**
-     * @brief Destroy a CannonBullet object.
-     */
-    ~CannonBullet() noexcept = default;
-
-    /**
      * @brief Move the bullet upward.
      */
     void move() noexcept override;
@@ -98,11 +93,6 @@ public:
      * @brief Construct an AlienBullet object.
      */
     AlienBullet() noexcept = default;
-
-    /**
-     * @brief Destroy an AlienBullet object.
-     */
-    ~AlienBullet() noexcept = default;
 
     /**
      * @brief Move the bullet downward.
