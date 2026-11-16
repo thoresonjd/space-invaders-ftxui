@@ -11,7 +11,9 @@
 
 Player::Player(
     const std::uint8_t starting_lives
-) noexcept : lives(starting_lives) {};
+) noexcept
+    : lives(starting_lives)
+{}
 
 void Player::lose_life() noexcept {
     assert(lives);
