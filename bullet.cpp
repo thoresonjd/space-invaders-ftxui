@@ -9,7 +9,7 @@
 #include "grid.hpp"
 
 void Bullet::fire(const Coordinate starting_position) noexcept {
-    position = starting_position;
+    set_position(starting_position);
     is_in_flight = true;
 }
 
@@ -21,31 +21,39 @@ bool Bullet::is_active() const noexcept {
     return is_in_flight;
 }
 
+void Bullet::set_position(const Coordinate new_position) noexcept {
+    position = new_position;
+}
+
 Coordinate Bullet::get_position() const noexcept {
     return position;
 }
 
 void CannonBullet::move() noexcept {
-    if (!is_in_flight) {
+    if (!is_active()) {
         return;
     }
-    if (position.y == 0u) {
+    Coordinate bullet_position = get_position();
+    if (bullet_position.y == 0u) {
         deactivate();
     }
-    else if (position.y > 0u) {
-        position.y--;
+    else if (bullet_position.y > 0u) {
+        bullet_position.y--;
+        set_position(bullet_position);
     }
 }
 
 void AlienBullet::move() noexcept {
-    if (!is_in_flight) {
+    if (!is_active()) {
         return;
     }
-    if (position.y == grid_height - 1u) {
+    Coordinate bullet_position = get_position();
+    if (bullet_position.y == grid_height - 1u) {
         deactivate();
     }
-    else if (position.y < grid_height - 1u) {
-        position.y++;
+    else if (bullet_position.y < grid_height - 1u) {
+        bullet_position.y++;
+        set_position(bullet_position);
     }
 }
 

@@ -13,7 +13,7 @@
  * @brief A projectile that an entity may fire.
  */
 class Bullet {
-protected:
+private:
 
     /**
      * @brief The position of the bullet.
@@ -24,6 +24,14 @@ protected:
      * @brief Whether the bullet is actively in flight or not.
      */
     bool is_in_flight = false;
+
+protected:
+
+    /**
+     * @brief Set the position of the bullet.
+     * @param[in] new_position The bullet's new position.
+     */
+    void set_position(const Coordinate new_position) noexcept;
 
 public:
 
