@@ -18,7 +18,7 @@ protected:
     /**
      * @brief The position of the bullet.
      */
-    Coordinate position;
+    Coordinate position{};
 
     /**
      * @brief Whether the bullet is actively in flight or not.
