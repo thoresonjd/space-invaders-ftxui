@@ -53,12 +53,6 @@ constexpr Coordinate cannon_starting_position = {
 };
 
 /**
- * @brief The amount of time to yield CPU usage per frame.
- */
-constexpr std::chrono::milliseconds cpu_yield_time =
-    std::chrono::milliseconds{1};
-
-/**
  * @brief The timeout threshold after which the cannon stops moving.
  */
 constexpr double cannon_move_timeout = 50.0;
@@ -88,6 +82,19 @@ constexpr std::uint8_t bullet_speed = 10u;
  * @brief The number of milliseconds per second.
  */
 constexpr double millis_per_second = 1'000.0;
+
+/**
+ * @brief The targeted frames per second.
+ */
+constexpr double frames_per_second = 60.0;
+
+/**
+ * @brief The amout of milliseconds to sleep for between frames.
+ */
+constexpr std::chrono::milliseconds cpu_yield_time_per_frame =
+    std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::duration<double, std::milli>(
+            millis_per_second / frames_per_second));
 
 /**
  * @brief The interval at which the alien swarm moves in milliseconds.
@@ -605,8 +612,8 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
         // Post an event to trigger a redraw for each frame
         app.PostEvent(ftxui::Event::Custom);
 
-        // Reduce CPU utilization with small yield time
-        std::this_thread::sleep_for(cpu_yield_time);
+        // Sleep to target desired frames per second
+        std::this_thread::sleep_until(last_frame + cpu_yield_time_per_frame);
     }
     player.update_elapsed_time(elapsed_time_milliseconds);
 }
