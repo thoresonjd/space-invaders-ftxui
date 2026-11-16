@@ -477,8 +477,8 @@ void init_event_handling(
         &last_key_press_time, &elapsed_time_milliseconds
     ](ftxui::Event event) {
         if (event.is_character()) {
-            const char character = static_cast<char>(
-                std::toupper(event.character()[0]));
+            const unsigned char character = static_cast<unsigned char>(
+                std::toupper(static_cast<unsigned char>(event.character()[0])));
             switch (character) {
                 case ' ':  {
                     if (!cannon_bullet.is_active()) {
