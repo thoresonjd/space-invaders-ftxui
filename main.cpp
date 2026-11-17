@@ -336,8 +336,12 @@ void update_alien_bullet(
         } else {
             Coordinate random_alien_pos =
                 swarm.get_random_unobstructed_alien_position();
-            random_alien_pos.y++;
-            alien_bullet.fire(random_alien_pos);
+            if (random_alien_pos.x < grid_width
+                && random_alien_pos.y < grid_height
+            ) {
+                random_alien_pos.y++;
+                alien_bullet.fire(random_alien_pos);
+            }
         }
         last_alien_bullet_move_time += bullet_movement_interval;
     }

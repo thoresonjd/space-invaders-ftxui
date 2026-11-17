@@ -143,7 +143,8 @@ public:
     /**
      * @brief Retrieve, at random, the position of an alien within the swarm
      *        who is the lowest alien within its respective column.
-     * @return The coordinate of an unobstructed alien.
+     * @return The coordinate of an unobstructed alien or, if there are no
+     *         aliens within the swarm, the grid width and height.
      */
     Coordinate get_random_unobstructed_alien_position() const noexcept;
 

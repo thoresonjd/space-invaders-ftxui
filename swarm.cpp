@@ -125,7 +125,12 @@ void Swarm::repopulate() noexcept {
 }
 
 Coordinate Swarm::get_random_unobstructed_alien_position() const noexcept {
-    assert(!aliens.empty());
+    if (aliens.empty()) {
+        return {
+            .x = grid_width,
+            .y = grid_height
+        };
+    }
 
     // Get highest y coordinate for each column
     std::array<std::uint8_t, grid_width> highest_y_coords;
