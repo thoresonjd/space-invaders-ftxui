@@ -25,6 +25,7 @@ void Player::clear_round() noexcept {
 }
 
 void Player::update_score(const std::uint8_t score_addend) noexcept {
+    aliens_eliminated++;
     if (score == max_player_score) {
         return;
     }
@@ -32,7 +33,6 @@ void Player::update_score(const std::uint8_t score_addend) noexcept {
     if (score > max_player_score) {
         score = max_player_score;
     }
-    aliens_eliminated++;
 }
 
 void Player::update_elapsed_time(const double milliseconds_addend) noexcept {
