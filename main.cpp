@@ -590,13 +590,7 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
         // Handle input and render visuals
         loop.RunOnce();
 
-        // Update entities
-        update_swarm(
-            swarm, elapsed_time_milliseconds,
-            last_swarm_move_time, is_game_over);
-        update_cannon(
-            cannon, cannon_direction, elapsed_time_milliseconds,
-            last_key_press_time, last_cannon_move_time);
+        // Update bullets
         update_cannon_bullet(
             cannon_bullet, elapsed_time_milliseconds,
             last_cannon_bullet_move_time);
@@ -608,6 +602,14 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
         handle_collision(
             cannon, swarm, cannon_bullet, alien_bullet,
             player, is_game_over, app);
+
+        // Update aliens + cannon
+        update_swarm(
+            swarm, elapsed_time_milliseconds,
+            last_swarm_move_time, is_game_over);
+        update_cannon(
+            cannon, cannon_direction, elapsed_time_milliseconds,
+            last_key_press_time, last_cannon_move_time);
 
         // Post an event to trigger a redraw for each frame
         app.PostEvent(ftxui::Event::Custom);
