@@ -119,6 +119,15 @@ constexpr SpaceInvadersConfig default_config = {
 std::string read_raw_config(const std::filesystem::path& path);
 
 /**
+ * @brief Read a line from a stream accounting for CR, LF, and CRLF.
+ * @see https://en.cppreference.com/cpp/string/basic_string/getline
+ * @param[in,out] input_stream The stream to parse a line from.
+ * @param[in,out] line The line parsed from the file.
+ * @return The input stream provided.
+ */
+std::istream& parse_line(std::istream& input_stream, std::string& line);
+
+/**
  * @brief Parse raw configuration data from a string.
  * @param[in] raw_config The string containing the raw configuration data.
  * @return A hash map containing raw key-value pairs of the configuration data.
@@ -186,18 +195,40 @@ std::string read_raw_config(const std::filesystem::path& path) {
     return raw_config;
 }
 
+std::istream& parse_line(std::istream& input_stream, std::string& line) {
+    line.clear();
+    char c;
+    while (input_stream.get(c)) {
+        switch (c) {
+            case '\n': // LF
+                return input_stream;
+            case '\r': // CR
+                if (input_stream.peek() == '\n') { // LF
+                    input_stream.get(c);
+                }
+                return input_stream;
+            default:
+                line += c;
+        }
+    }
+    if (line.empty() && input_stream.eof()) {
+        input_stream.setstate(std::ios::failbit);
+    }
+    return input_stream;
+}
+
 std::unordered_map<std::string, std::string> parse_raw_config(
     const std::string& raw_config
 ) {
     std::unordered_map<std::string, std::string> raw_parsed_config;
     std::istringstream string_stream(raw_config);
     std::string line;
-    std::getline(string_stream, line);
+    parse_line(string_stream, line);
     if (!line.contains(config_file_header)) {
         throw std::runtime_error("File doesn't contain required header \""
             + config_file_header + "\".");
     }
-    while (std::getline(string_stream, line)) {
+    while (parse_line(string_stream, line)) {
         if (line.empty()) {
             continue;
         }
