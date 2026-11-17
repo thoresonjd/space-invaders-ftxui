@@ -59,7 +59,12 @@ const std::array<std::string, num_required_pairs> required_keys = {
 constexpr char key_value_delimiter = '=';
 
 /**
- * @brief The maximum number of lives the player can have.
+ * @brief The minimum number of lives the player can start with.
+ */
+constexpr std::uint8_t min_player_lives = 1u;
+
+/**
+ * @brief The maximum number of lives the player can start with.
  */
 constexpr std::uint8_t max_player_lives = 3u;
 
@@ -68,7 +73,6 @@ constexpr std::uint8_t max_player_lives = 3u;
  */
 constexpr std::uint8_t default_player_lives = max_player_lives;
 
-#ifndef NDEBUG
 /**
  * @brief The minimum number of rows in the alien swarm.
  */
@@ -78,7 +82,6 @@ constexpr std::uint8_t min_swarm_rows = 3u;
  * @brief The minimum number of columns in the alien swarm.
  */
 constexpr std::uint8_t min_swarm_cols = 1u;
-#endif
 
 /**
  * @brief The maximum number of rows in the alien swarm.
@@ -146,12 +149,14 @@ void validate_raw_parsed_config(
  * @brief Parse a uint8_t value from a raw string entry in the configuration.
  * @param[in] key The key corresponding to the value to be parsed.
  * @param[in] raw_value The raw value to parse.
+ * @param[in] min_value The minimum allowed uint8_t value.
  * @param[in] max_value The maximum allowed uint8_t value.
  * @return The parsed uint8_t value.
  */
 std::uint8_t parse_uint8_from_config(
     const std::string& key,
     const std::string& raw_value,
+    const std::uint8_t min_value,
     const std::uint8_t max_value);
 
 /**
@@ -262,6 +267,7 @@ void validate_raw_parsed_config(
 std::uint8_t parse_uint8_from_config(
     const std::string& key,
     const std::string& raw_value,
+    const std::uint8_t min_value,
     const std::uint8_t max_value
 ) {
     std::uint64_t parsed_value;
@@ -271,7 +277,7 @@ std::uint8_t parse_uint8_from_config(
         throw std::runtime_error("Failed to parse \"" + key
             + "\" value: " + raw_value);
     }
-    if (parsed_value > max_value) {
+    if (parsed_value < min_value || parsed_value > max_value) {
         throw std::runtime_error("Invalid configuration value for \"" + key
             + "\": " + raw_value);
     }
@@ -289,14 +295,17 @@ SpaceInvadersConfig parse_config_from_file(
     config.num_player_lives = parse_uint8_from_config(
         player_lives_key,
         raw_parsed_config[player_lives_key],
+        min_player_lives,
         max_player_lives);
     config.num_swarm_rows = parse_uint8_from_config(
         swarm_rows_key,
         raw_parsed_config[swarm_rows_key],
+        min_swarm_rows,
         max_swarm_rows);
     config.num_swarm_cols = parse_uint8_from_config(
         swarm_cols_key,
         raw_parsed_config[swarm_cols_key],
+        min_swarm_cols,
         max_swarm_cols);
     return config;
 }
