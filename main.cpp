@@ -13,6 +13,7 @@
 #include "grid.hpp"
 #include "player.hpp"
 #include "result.hpp"
+#include "saucer.hpp"
 #include "swarm.hpp"
 #include <ftxui/ftxui.hpp>
 #include <cassert>
@@ -23,6 +24,7 @@
 #include <filesystem>
 #include <format>
 #include <print>
+#include <random>
 #include <string>
 #include <thread>
 #include <utility>
@@ -65,6 +67,13 @@ constexpr double cannon_move_timeout = 50.0;
 constexpr std::uint8_t swarm_speed = 4u;
 
 /**
+ * @brief The speed at which the flying saucer travels across the grid.
+ *
+ * Units are in grid cells per second.
+ */
+constexpr std::uint8_t saucer_speed = 7u;
+
+/**
  * @brief The speed at which the cannon travels horizontally across the grid.
  *
  * Units are in grid cells per second.
@@ -77,6 +86,11 @@ constexpr std::uint8_t cannon_speed = 15u;
  * Units are in grid cells per second.
  */
 constexpr std::uint8_t bullet_speed = 10u;
+
+/**
+ * @brief The probability in which the flying saucer will spawn.
+ */
+constexpr double saucer_spawn_chance = 0.005;
 
 /**
  * @brief The number of milliseconds per second.
@@ -102,6 +116,11 @@ constexpr std::chrono::milliseconds cpu_yield_time_per_frame =
 constexpr double swarm_movement_interval = millis_per_second / swarm_speed;
 
 /**
+ * @brief The interval at which the flying saucer moves in milliseconds.
+ */
+constexpr double saucer_movement_interval = millis_per_second / saucer_speed;
+
+/**
  * @brief The interval at which the cannon moves in milliseconds.
  */
 constexpr double cannon_movement_interval = millis_per_second / cannon_speed;
@@ -123,6 +142,17 @@ void update_swarm(
     const double elapsed_time_milliseconds,
     double& last_swarm_move_time,
     bool& is_game_over) noexcept;
+
+/**
+ * @brief Update the flying saucer.
+ * @param[in,out] saucer The flying saucer.
+ * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
+ * @param[in,out] last_saucer_move_time The last time the saucer moved.
+ */
+void update_saucer(
+    Saucer& saucer,
+    const double elapsed_time_milliseconds,
+    double& last_saucer_move_time) noexcept;
 
 /**
  * @brief Update the cannon.
@@ -166,6 +196,7 @@ void update_alien_bullet(
 /**
  * @brief Detect and process collision between entities.
  * @param[in,out] cannon The cannon.
+ * @param[in,out] saucer The flying saucer.
  * @param[in,out] swarm The alien swarm.
  * @param[in,out] cannon_bullet The bullet fired by the cannon.
  * @param[in,out] alien_bullet The bullet fired by an alien within the swarm.
@@ -175,6 +206,7 @@ void update_alien_bullet(
  */
 void handle_collision(
     Cannon& cannon,
+    Saucer& saucer,
     Swarm& swarm,
     CannonBullet& cannon_bullet,
     AlienBullet& alien_bullet,
@@ -197,6 +229,13 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept;
 void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm);
 
 /**
+ * @brief Render the flying saucer.
+ * @param[in] canvas The canvas to render to.
+ * @param[in] saucer The flying saucer to render.
+ */
+void render_saucer(ftxui::Canvas& canvas, const Saucer& saucer);
+
+/**
  * @brief Render the cannon.
  * @param[in] canvas The canvas to render to.
  * @param[in] cannon The cannon to render.
@@ -213,6 +252,7 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
 /**
  * @brief Render the game scene.
  * @param[in] swarm The alien swarm.
+ * @param[in] saucer The flying saucer.
  * @param[in] cannon The cannon.
  * @param[in] alien_bullet The bullet fired by the alien swarm.
  * @param[in] cannon_bullet The bullet fired by the cannon.
@@ -221,6 +261,7 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
  */
 ftxui::Element render_scene(
     const Swarm& swarm,
+    const Saucer& saucer,
     const Cannon& cannon,
     const AlienBullet& alien_bullet,
     const CannonBullet& cannon_bullet,
@@ -307,6 +348,27 @@ void update_cannon(
     }
 }
 
+void update_saucer(
+    Saucer& saucer,
+    const double elapsed_time_milliseconds,
+    double& last_saucer_move_time
+) noexcept {
+    if (!saucer.is_active()) {
+        thread_local std::mt19937 generator(std::random_device{}());
+        thread_local std::bernoulli_distribution distribution(
+            saucer_spawn_chance);
+        if (distribution(generator)) {
+            saucer.activate();
+            last_saucer_move_time = elapsed_time_milliseconds;
+        }
+    } else if (elapsed_time_milliseconds - last_saucer_move_time
+        >= saucer_movement_interval
+    ) {
+        saucer.move();
+        last_saucer_move_time += saucer_movement_interval;
+    }
+}
+
 void update_cannon_bullet(
     CannonBullet& cannon_bullet,
     const double elapsed_time_milliseconds,
@@ -349,6 +411,7 @@ void update_alien_bullet(
 
 void handle_collision(
     Cannon& cannon,
+    Saucer& saucer,
     Swarm& swarm,
     CannonBullet& cannon_bullet,
     AlienBullet& alien_bullet,
@@ -357,11 +420,16 @@ void handle_collision(
     ftxui::ScreenInteractive& app
 ) noexcept {
     if (cannon_bullet.is_active()) {
+        const Coordinate bullet_pos = cannon_bullet.get_position();
         const Alien::Species species =
-            swarm.kill_alien(cannon_bullet.get_position());
+            swarm.kill_alien(bullet_pos);
         if (species != Alien::Species::None) {
             cannon_bullet.deactivate();
             player.update_score(Alien::species_to_score(species));
+        } else if (bullet_pos == saucer.get_position()) {
+            cannon_bullet.deactivate();
+            saucer.deactivate();
+            player.update_score(saucer.get_score());
         }
     }
     if (!swarm.get_size()) {
@@ -412,6 +480,17 @@ void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
     }
 }
 
+void render_saucer(ftxui::Canvas& canvas, const Saucer& saucer) {
+    ftxui::Cell cell;
+    cell.foreground_color = ftxui::Color::Red;
+    cell.character = "█";
+    const Coordinate saucer_pos = saucer.get_position();
+    canvas.DrawCell(
+        saucer_pos.x * canvas_width_scalar,
+        saucer_pos.y * canvas_height_scalar,
+        cell);
+}
+
 void render_cannon(ftxui::Canvas& canvas, const Cannon& cannon) {
     ftxui::Cell cell;
     cell.foreground_color = ftxui::Color::LightGreen;
@@ -436,6 +515,7 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
 
 ftxui::Element render_scene(
     const Swarm& swarm,
+    const Saucer& saucer,
     const Cannon& cannon,
     const AlienBullet& alien_bullet,
     const CannonBullet& cannon_bullet,
@@ -445,6 +525,9 @@ ftxui::Element render_scene(
         grid_width * canvas_width_scalar,
         grid_height * canvas_height_scalar);
     render_swarm(canvas, swarm);
+    if (saucer.is_active()) {
+        render_saucer(canvas, saucer);
+    }
     render_cannon(canvas, cannon);
     if (cannon_bullet.is_active()) {
         render_bullet(canvas, cannon_bullet);
@@ -549,6 +632,7 @@ void try_space_invaders() {
 
 void space_invaders(Player& player, const SpaceInvadersConfig config) {
     // Entity setup
+    Saucer saucer;
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
     Direction cannon_direction = Direction::None;
@@ -562,6 +646,7 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
     double delta_time_milliseconds = 0.0;
     double elapsed_time_milliseconds = 0.0;
     double last_swarm_move_time = 0.0;
+    double last_saucer_move_time = 0.0;
     double last_cannon_move_time = 0.0;
     double last_cannon_bullet_move_time = 0.0;
     double last_alien_bullet_move_time = 0.0;
@@ -569,9 +654,10 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
 
     // FTXUI setup
     auto render_func = [
-        &swarm, &cannon, &alien_bullet, &cannon_bullet, &player
+        &swarm, &saucer, &cannon, &alien_bullet, &cannon_bullet, &player
     ] {
-        return render_scene(swarm, cannon, alien_bullet, cannon_bullet, player);
+        return render_scene(
+            swarm, saucer, cannon, alien_bullet, cannon_bullet, player);
     };
     ftxui::Component component = ftxui::Renderer(render_func);
     ftxui::ScreenInteractive app = ftxui::ScreenInteractive::FitComponent();
@@ -604,13 +690,16 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
 
         // Collision detection
         handle_collision(
-            cannon, swarm, cannon_bullet, alien_bullet,
+            cannon, saucer, swarm, cannon_bullet, alien_bullet,
             player, is_game_over, app);
 
         // Update aliens + cannon
         update_swarm(
             swarm, elapsed_time_milliseconds,
             last_swarm_move_time, is_game_over);
+        update_saucer(
+            saucer, elapsed_time_milliseconds,
+            last_saucer_move_time);
         update_cannon(
             cannon, cannon_direction, elapsed_time_milliseconds,
             last_key_press_time, last_cannon_move_time);

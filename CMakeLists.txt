@@ -15,6 +15,7 @@ add_executable(SpaceInvaders
 	config.cpp
 	player.cpp
 	result.cpp
+	saucer.cpp
 	swarm.cpp
 )
 
