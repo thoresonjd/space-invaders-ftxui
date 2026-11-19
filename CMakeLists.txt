@@ -11,6 +11,7 @@ add_executable(SpaceInvaders
 	main.cpp
 	alien.cpp
 	bullet.cpp
+	bunker.cpp
 	cannon.cpp
 	config.cpp
 	player.cpp

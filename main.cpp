@@ -7,6 +7,7 @@
 
 #include "alien.hpp"
 #include "bullet.hpp"
+#include "bunker.hpp"
 #include "cannon.hpp"
 #include "config.hpp"
 #include "direction.hpp"
@@ -16,6 +17,7 @@
 #include "saucer.hpp"
 #include "swarm.hpp"
 #include <ftxui/ftxui.hpp>
+#include <array>
 #include <cassert>
 #include <cctype>
 #include <chrono>
@@ -131,6 +133,16 @@ constexpr double cannon_movement_interval = millis_per_second / cannon_speed;
 constexpr double bullet_movement_interval = millis_per_second / bullet_speed;
 
 /**
+ * @brief The number of bunkers.
+ */
+constexpr std::uint8_t num_bunkers = 4u;
+
+/**
+ * @brief A collection of destructible bunkers.
+ */
+using Bunkers = std::array<Bunker, num_bunkers>;
+
+/**
  * @brief Update the alien swarm.
  * @param[in,out] swarm The alien swarm.
  * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
@@ -195,6 +207,7 @@ void update_alien_bullet(
 
 /**
  * @brief Detect and process collision between entities.
+ * @param[in,out] bunkers A collection of bunkers.
  * @param[in,out] cannon The cannon.
  * @param[in,out] saucer The flying saucer.
  * @param[in,out] swarm The alien swarm.
@@ -205,6 +218,7 @@ void update_alien_bullet(
  * @param[in,out] app The FTXUI application.
  */
 void handle_collision(
+    Bunkers& bunkers,
     Cannon& cannon,
     Saucer& saucer,
     Swarm& swarm,
@@ -220,6 +234,14 @@ void handle_collision(
  * @return The color representing the alien.
  */
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept;
+
+/**
+ * @brief Convert bunker integrity to a color representation.
+ * @param[in] integrity The bunker integrity/severity of damage taken.
+ * @return The color representing the bunker segment.
+ */
+ftxui::Color bunker_integrity_to_color(
+    const Bunker::Integrity integrity) noexcept;
 
 /**
  * @brief Render the alien swarm.
@@ -250,9 +272,24 @@ void render_cannon(ftxui::Canvas& canvas, const Cannon& cannon);
 void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
 
 /**
+ * @brief Render a bunker.
+ * @param[in] canvas The canvas to render to.
+ * @param[in] bunker The bunker to render.
+ */
+void render_bunker(ftxui::Canvas& canvas, const Bunker& bunker);
+
+/**
+ * @brief Render the bunkers.
+ * @param[in] canvas The canvas to render to.
+ * @param[in] bunkers The collection of bunkers.
+ */
+void render_bunkers(ftxui::Canvas& canvas, const Bunkers& bunkers);
+
+/**
  * @brief Render the game scene.
  * @param[in] swarm The alien swarm.
  * @param[in] saucer The flying saucer.
+ * @param[in] bunkers The collection of bunkers to render.
  * @param[in] cannon The cannon.
  * @param[in] alien_bullet The bullet fired by the alien swarm.
  * @param[in] cannon_bullet The bullet fired by the cannon.
@@ -262,6 +299,7 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet);
 ftxui::Element render_scene(
     const Swarm& swarm,
     const Saucer& saucer,
+    const Bunkers& bunkers,
     const Cannon& cannon,
     const AlienBullet& alien_bullet,
     const CannonBullet& cannon_bullet,
@@ -410,6 +448,7 @@ void update_alien_bullet(
 }
 
 void handle_collision(
+    Bunkers& bunkers,
     Cannon& cannon,
     Saucer& saucer,
     Swarm& swarm,
@@ -430,6 +469,13 @@ void handle_collision(
             cannon_bullet.deactivate();
             saucer.deactivate();
             player.update_score(saucer.get_score());
+        } else {
+            for (Bunker& bunker : bunkers) {
+                if (bunker.damage_segment(bullet_pos)) {
+                    cannon_bullet.deactivate();
+                    break;
+                }
+            }
         }
     }
     if (!swarm.get_size()) {
@@ -438,16 +484,23 @@ void handle_collision(
         cannon_bullet.deactivate();
         alien_bullet.deactivate();
         swarm.repopulate();
-    }
-    else if (alien_bullet.is_active()
-        && alien_bullet.get_position() == cannon.get_position()
-    ) {
-        alien_bullet.deactivate();
-        cannon.reset_position();
-        player.lose_life();
-        if (!player.get_remaining_lives()) {
-            app.Exit();
-            is_game_over = true;
+    } else if (alien_bullet.is_active()) {
+        const Coordinate bullet_pos = alien_bullet.get_position();
+        if (bullet_pos == cannon.get_position()) {
+            alien_bullet.deactivate();
+            cannon.reset_position();
+            player.lose_life();
+            if (!player.get_remaining_lives()) {
+                app.Exit();
+                is_game_over = true;
+            }
+        } else {
+            for (Bunker& bunker : bunkers) {
+                if (bunker.damage_segment(bullet_pos)) {
+                    alien_bullet.deactivate();
+                    break;
+                }
+            }
         }
     }
 }
@@ -460,6 +513,19 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
         case Alien::Species::Crab:    color = ftxui::Color::BlueLight;    break;
         case Alien::Species::Octopus: color = ftxui::Color::MediumPurple; break;
         case Alien::Species::None:    color = ftxui::Color::White;        break;
+    }
+    return color;
+}
+
+ftxui::Color bunker_integrity_to_color(
+    const Bunker::Integrity integrity
+) noexcept {
+    ftxui::Color color;
+    switch (integrity) {
+        case Bunker::Integrity::Strong:    color = ftxui::Color::Green;   break;
+        case Bunker::Integrity::Fair:      color = ftxui::Color::Yellow;  break;
+        case Bunker::Integrity::Weak:      color = ftxui::Color::Orange1; break;
+        case Bunker::Integrity::Destroyed: color = ftxui::Color::White;   break;
     }
     return color;
 }
@@ -513,9 +579,34 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
         cell);
 }
 
+void render_bunker(ftxui::Canvas& canvas, const Bunker& bunker) {
+    ftxui::Cell cell;
+    cell.character = "█";
+    const std::size_t num_segments = bunker.get_size();
+    for (std::size_t i = 0u; i < num_segments; i++) {
+        const Coordinate segment_pos = bunker.get_segment_position(i);
+        const Bunker::Integrity segment_integrity =
+            bunker.get_segment_integrity(i);
+        cell.foreground_color = bunker_integrity_to_color(segment_integrity);
+        if (segment_integrity != Bunker::Integrity::Destroyed) {
+            canvas.DrawCell(
+                segment_pos.x * canvas_width_scalar,
+                segment_pos.y * canvas_height_scalar,
+                cell);
+        }
+    }
+}
+
+void render_bunkers(ftxui::Canvas& canvas, const Bunkers& bunkers) {
+    for (const Bunker& bunker : bunkers) {
+        render_bunker(canvas, bunker);
+    }
+}
+
 ftxui::Element render_scene(
     const Swarm& swarm,
     const Saucer& saucer,
+    const Bunkers& bunkers,
     const Cannon& cannon,
     const AlienBullet& alien_bullet,
     const CannonBullet& cannon_bullet,
@@ -528,6 +619,7 @@ ftxui::Element render_scene(
     if (saucer.is_active()) {
         render_saucer(canvas, saucer);
     }
+    render_bunkers(canvas, bunkers);
     render_cannon(canvas, cannon);
     if (cannon_bullet.is_active()) {
         render_bullet(canvas, cannon_bullet);
@@ -635,6 +727,12 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
     Saucer saucer;
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
+    Bunkers bunkers = {{
+        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.2f), .y = cannon_starting_position.y - 4u}),
+        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.4f), .y = cannon_starting_position.y - 4u}),
+        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.6f), .y = cannon_starting_position.y - 4u}),
+        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.8f), .y = cannon_starting_position.y - 4u})
+    }};
     Direction cannon_direction = Direction::None;
     CannonBullet cannon_bullet;
     AlienBullet alien_bullet;
@@ -654,10 +752,12 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
 
     // FTXUI setup
     auto render_func = [
-        &swarm, &saucer, &cannon, &alien_bullet, &cannon_bullet, &player
+        &swarm, &saucer, &bunkers, &cannon,
+        &alien_bullet, &cannon_bullet, &player
     ] {
         return render_scene(
-            swarm, saucer, cannon, alien_bullet, cannon_bullet, player);
+            swarm, saucer, bunkers, cannon,
+            alien_bullet, cannon_bullet, player);
     };
     ftxui::Component component = ftxui::Renderer(render_func);
     ftxui::ScreenInteractive app = ftxui::ScreenInteractive::FitComponent();
@@ -690,7 +790,7 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
 
         // Collision detection
         handle_collision(
-            cannon, saucer, swarm, cannon_bullet, alien_bullet,
+            bunkers, cannon, saucer, swarm, cannon_bullet, alien_bullet,
             player, is_game_over, app);
 
         // Update aliens + cannon
