@@ -18,19 +18,19 @@ class Bunker {
 public:
 
     /**
-     * @brief The integrity (damage taken) of a bunker segment.
-     */
-    enum class Integrity : std::uint8_t {
-        Destroyed,
-        Weak,
-        Fair,
-        Strong,
-    };
-
-    /**
      * @brief A bunker segment.
      */
     struct Segment {
+
+        /**
+         * @brief The integrity (damage taken) of a bunker segment.
+         */
+        enum class Integrity : std::uint8_t {
+            Destroyed,
+            Weak,
+            Fair,
+            Strong,
+        };
 
         /**
          * @brief The position of a segment.
@@ -103,7 +103,8 @@ public:
      * @param[in] index The index of the segment comprising the bunker.
      * @return The segment's integrity.
      */
-    Integrity get_segment_integrity(const std::size_t index) const noexcept;
+    Segment::Integrity get_segment_integrity(
+        const std::size_t index) const noexcept;
 
     /**
      * @brief Retrieve the position of a bunker segment.

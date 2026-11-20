@@ -241,7 +241,7 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept;
  * @return The color representing the bunker segment.
  */
 ftxui::Color bunker_integrity_to_color(
-    const Bunker::Integrity integrity) noexcept;
+    const Bunker::Segment::Integrity integrity) noexcept;
 
 /**
  * @brief Render the alien swarm.
@@ -526,14 +526,14 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
 }
 
 ftxui::Color bunker_integrity_to_color(
-    const Bunker::Integrity integrity
+    const Bunker::Segment::Integrity integrity
 ) noexcept {
     ftxui::Color color;
     switch (integrity) {
-        case Bunker::Integrity::Strong:    color = ftxui::Color::Green;   break;
-        case Bunker::Integrity::Fair:      color = ftxui::Color::Yellow;  break;
-        case Bunker::Integrity::Weak:      color = ftxui::Color::Orange1; break;
-        case Bunker::Integrity::Destroyed: color = ftxui::Color::White;   break;
+        case Bunker::Segment::Integrity::Strong:    color = ftxui::Color::Green;   break;
+        case Bunker::Segment::Integrity::Fair:      color = ftxui::Color::Yellow;  break;
+        case Bunker::Segment::Integrity::Weak:      color = ftxui::Color::Orange1; break;
+        case Bunker::Segment::Integrity::Destroyed: color = ftxui::Color::White;   break;
     }
     return color;
 }
@@ -593,10 +593,10 @@ void render_bunker(ftxui::Canvas& canvas, const Bunker& bunker) {
     const std::size_t num_segments = bunker.get_size();
     for (std::size_t i = 0u; i < num_segments; i++) {
         const Coordinate segment_pos = bunker.get_segment_position(i);
-        const Bunker::Integrity segment_integrity =
+        const Bunker::Segment::Integrity segment_integrity =
             bunker.get_segment_integrity(i);
         cell.foreground_color = bunker_integrity_to_color(segment_integrity);
-        if (segment_integrity != Bunker::Integrity::Destroyed) {
+        if (segment_integrity != Bunker::Segment::Integrity::Destroyed) {
             canvas.DrawCell(
                 segment_pos.x * canvas_width_scalar,
                 segment_pos.y * canvas_height_scalar,
