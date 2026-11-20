@@ -484,22 +484,30 @@ void handle_collision(
         cannon_bullet.deactivate();
         alien_bullet.deactivate();
         swarm.repopulate();
-    } else if (alien_bullet.is_active()) {
-        const Coordinate bullet_pos = alien_bullet.get_position();
-        if (bullet_pos == cannon.get_position()) {
-            alien_bullet.deactivate();
-            cannon.reset_position();
-            player.lose_life();
-            if (!player.get_remaining_lives()) {
-                app.Exit();
-                is_game_over = true;
-            }
-        } else {
-            for (Bunker& bunker : bunkers) {
-                if (bunker.damage_segment(bullet_pos)) {
-                    alien_bullet.deactivate();
-                    break;
+    } else {
+        if (alien_bullet.is_active()) {
+            const Coordinate bullet_pos = alien_bullet.get_position();
+            if (bullet_pos == cannon.get_position()) {
+                alien_bullet.deactivate();
+                cannon.reset_position();
+                player.lose_life();
+                if (!player.get_remaining_lives()) {
+                    app.Exit();
+                    is_game_over = true;
                 }
+            } else {
+                for (Bunker& bunker : bunkers) {
+                    if (bunker.damage_segment(bullet_pos)) {
+                        alien_bullet.deactivate();
+                        break;
+                    }
+                }
+            }
+        }
+        const std::size_t num_aliens = swarm.get_size();
+        for (Bunker& bunker : bunkers) {
+            for (std::size_t i = 0; i < num_aliens; i++) {
+                bunker.destroy_segment(swarm.get_alien_position(i));
             }
         }
     }

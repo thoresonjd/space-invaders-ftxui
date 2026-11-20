@@ -86,6 +86,13 @@ public:
     bool damage_segment(const Coordinate position) noexcept;
 
     /**
+     * @brief Destroy one of the bunker's segments.
+     * @param[in] position The position of the bunker segment.
+     * @return True if a segment at the position was destroyed, false otherwise.
+     */
+    bool destroy_segment(const Coordinate position) noexcept;
+
+    /**
      * @brief Retrieve the total number of segments comprising the bunker.
      * @return The number of bunker segments.
      */
