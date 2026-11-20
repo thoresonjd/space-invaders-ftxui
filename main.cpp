@@ -143,6 +143,20 @@ constexpr std::uint8_t num_bunkers = 4u;
 using Bunkers = std::array<Bunker, num_bunkers>;
 
 /**
+ * @brief Create the bunkers.
+ *
+ * Four bunkers are evenly spaced. The first bunker resides at 20% of the width
+ * of the screen, the second bunker resides at 40%, the third at 60%, and the
+ * fourth at 80%.
+ *
+ * The bunkers reside on the same plane, separated from the player by one empty
+ * row.
+ *
+ * @return The collection of bunkers.
+ */
+Bunkers init_bunkers();
+
+/**
  * @brief Update the alien swarm.
  * @param[in,out] swarm The alien swarm.
  * @param[in] elapsed_time_milliseconds The time elapsed since the game started.
@@ -345,6 +359,29 @@ int main() {
 }
 
 namespace {
+
+Bunkers init_bunkers() {
+    Bunkers bunkers;
+    for (std::size_t i = 0; i < num_bunkers; i++) {
+        // If there are four bunkers, the screen width is divided into fifths.
+        // Each bunker resides on the dividing line between two fifths.
+        const float one_nth = 1.0f / static_cast<float>(num_bunkers + 1u);
+        const float x_percentage = static_cast<float>(i + 1u) * one_nth;
+
+        // The input coordinate is the bunker's top-left corner.
+        // Subtract the half of the width to place the bunker at the center of
+        // the bunker at the desired x-coordinate.
+        // Subtract the one more than the height to separate the bunker from the
+        // player by one row.
+        const std::uint8_t x_pos = static_cast<std::uint8_t>(
+            (grid_width * x_percentage) - (bunkers[i].get_width() / 2u));
+        const std::uint8_t y_pos = static_cast<std::uint8_t>(
+            cannon_starting_position.y - (bunkers[i].get_height() + 1u));
+
+        bunkers[i] = Bunker({ .x = x_pos, .y = y_pos});
+    }
+    return bunkers;
+}
 
 void update_swarm(
     Swarm& swarm,
@@ -735,12 +772,7 @@ void space_invaders(Player& player, const SpaceInvadersConfig config) {
     Saucer saucer;
     Swarm swarm(config.num_swarm_rows, config.num_swarm_cols);
     Cannon cannon(cannon_starting_position);
-    Bunkers bunkers = {{
-        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.2f), .y = cannon_starting_position.y - 4u}),
-        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.4f), .y = cannon_starting_position.y - 4u}),
-        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.6f), .y = cannon_starting_position.y - 4u}),
-        Bunker({.x = static_cast<std::uint8_t>(grid_width * 0.8f), .y = cannon_starting_position.y - 4u})
-    }};
+    Bunkers bunkers = init_bunkers();
     Direction cannon_direction = Direction::None;
     CannonBullet cannon_bullet;
     AlienBullet alien_bullet;

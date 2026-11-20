@@ -74,6 +74,11 @@ public:
 
     /**
      * @brief Construct a Bunker object.
+     */
+    Bunker() = default;
+
+    /**
+     * @brief Construct a Bunker object.
      * @param[in] top_left The position of the top-left corner of the bunker.
      */
     explicit Bunker(const Coordinate top_left) noexcept;
@@ -112,4 +117,16 @@ public:
      * @return The position of the segment.
      */
     Coordinate get_segment_position(const std::size_t index) const noexcept;
+
+    /**
+     * @brief Retrieve the bunker's width.
+     * @return The width of the bunker.
+     */
+    std::uint8_t get_width() const noexcept;
+
+    /**
+     * @brief Retrieve the bunker's height.
+     * @return The height of the bunker.
+     */
+    std::uint8_t get_height() const noexcept;
 };

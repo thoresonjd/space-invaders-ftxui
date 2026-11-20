@@ -60,3 +60,11 @@ Coordinate Bunker::get_segment_position(const std::size_t index) const noexcept 
     assert(index < total_segments);
     return segments[index].position;
 }
+
+std::uint8_t Bunker::get_width() const noexcept {
+    return width;
+}
+
+std::uint8_t Bunker::get_height() const noexcept {
+    return height;
+}
