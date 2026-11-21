@@ -47,6 +47,12 @@ bool Bunker::destroy_segment(const Coordinate position) noexcept {
     return false;
 }
 
+void Bunker::restore() noexcept {
+    for (Segment& segment : segments) {
+        segment.integrity = Segment::Integrity::Strong;
+    }
+}
+
 std::size_t Bunker::get_size() const noexcept {
     return total_segments;
 }

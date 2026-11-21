@@ -162,6 +162,9 @@ void Game::handle_collision() noexcept {
         cannon_bullet.deactivate();
         alien_bullet.deactivate();
         swarm.repopulate();
+        for (Bunker& bunker : bunkers) {
+            bunker.restore();
+        }
     } else {
         if (alien_bullet.is_active()) {
             const Coordinate bullet_pos = alien_bullet.get_position();

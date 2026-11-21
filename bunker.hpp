@@ -98,6 +98,11 @@ public:
     bool destroy_segment(const Coordinate position) noexcept;
 
     /**
+     * @brief Fully restore the bunker.
+     */
+    void restore() noexcept;
+
+    /**
      * @brief Retrieve the total number of segments comprising the bunker.
      * @return The number of bunker segments.
      */
