@@ -686,8 +686,8 @@ ftxui::Element render_scene(
         }) | ftxui::center,
         ftxui::canvas(std::move(canvas)) | ftxui::border | ftxui::center,
         ftxui::hbox({
-            ftxui::text("←") | ftxui::bold, ftxui::text(" Move Left  "),
-            ftxui::text("→") | ftxui::bold, ftxui::text(" Move Right  "),
+            ftxui::text("A/←") | ftxui::bold, ftxui::text(" Move Left  "),
+            ftxui::text("D/→") | ftxui::bold, ftxui::text(" Move Right  "),
             ftxui::text("SPACE") | ftxui::bold, ftxui::text(" Shoot  "),
             ftxui::text("Q") | ftxui::bold, ftxui::text(" Quit "),
         }) | ftxui::center
@@ -719,6 +719,14 @@ void init_event_handling(
                     }
                     return true;
                 }
+                case 'A':
+                    cannon_direction = Direction::Left;
+                    last_key_press_time = elapsed_time_milliseconds;
+                    return true;
+                case 'D':
+                    cannon_direction = Direction::Right;
+                    last_key_press_time = elapsed_time_milliseconds;
+                    return true;
                 case 'Q':
                     app.Exit();
                     return true;
