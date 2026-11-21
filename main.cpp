@@ -686,10 +686,14 @@ ftxui::Element render_scene(
         }) | ftxui::center,
         ftxui::canvas(std::move(canvas)) | ftxui::border | ftxui::center,
         ftxui::hbox({
-            ftxui::text("A/←") | ftxui::bold, ftxui::text(" Move Left  "),
-            ftxui::text("D/→") | ftxui::bold, ftxui::text(" Move Right  "),
-            ftxui::text("SPACE") | ftxui::bold, ftxui::text(" Shoot  "),
-            ftxui::text("Q") | ftxui::bold, ftxui::text(" Quit "),
+            ftxui::text(" A/← ") | ftxui::bold | ftxui::inverted,
+            ftxui::text(" Move Left  "),
+            ftxui::text(" D/→ ") | ftxui::bold | ftxui::inverted,
+            ftxui::text(" Move Right  "),
+            ftxui::text(" SPACE ") | ftxui::bold | ftxui::inverted,
+            ftxui::text(" Shoot  "),
+            ftxui::text(" Q ") | ftxui::bold | ftxui::inverted,
+            ftxui::text(" Quit "),
         }) | ftxui::center
     });
 }
