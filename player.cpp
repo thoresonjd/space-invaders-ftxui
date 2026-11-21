@@ -35,17 +35,8 @@ void Player::update_score(const std::uint8_t score_addend) noexcept {
     }
 }
 
-void Player::update_elapsed_time(const double milliseconds_addend) noexcept {
-    assert(milliseconds_addend >= 0.0);
-    elapsed_time_milliseconds += milliseconds_addend;
-}
-
 std::uint32_t Player::get_score() const noexcept {
     return score;
-}
-
-double Player::get_elapsed_time() const noexcept {
-    return elapsed_time_milliseconds;
 }
 
 std::uint32_t Player::get_rounds_cleared() const noexcept {

@@ -1,0 +1,242 @@
+/**
+ * @file game.cpp
+ * @brief The core Space Invaders game logic.
+ * @author Justin Thoreson
+ * @date Fall 2026
+ */
+
+#include "game.hpp"
+#include "bunker.hpp"
+#include "bullet.hpp"
+#include "cannon.hpp"
+#include "config.hpp"
+#include "direction.hpp"
+#include "grid.hpp"
+#include "player.hpp"
+#include "saucer.hpp"
+#include "swarm.hpp"
+#include <cstdint>
+#include <random>
+
+Game::Game(const SpaceInvadersConfig config) noexcept
+    : player(config.num_player_lives),
+      cannon(cannon_starting_position),
+      swarm(config.num_swarm_rows, config.num_swarm_cols)
+{
+    init_bunkers();
+}
+
+void Game::init_bunkers() noexcept {
+    for (std::size_t i = 0; i < num_bunkers; i++) {
+        // If there are four bunkers, the screen width is divided into fifths.
+        // Each bunker resides on the dividing line between two fifths.
+        const float one_nth = 1.0f / static_cast<float>(num_bunkers + 1u);
+        const float x_percentage = static_cast<float>(i + 1u) * one_nth;
+
+        // The input coordinate is the bunker's top-left corner.
+        // Subtract the half of the width to place the bunker at the center of
+        // the bunker at the desired x-coordinate.
+        // Subtract the one more than the height to separate the bunker from the
+        // player by one row.
+        const std::uint8_t x_pos = static_cast<std::uint8_t>(
+            (grid_width * x_percentage) - (bunkers[i].get_width() / 2u));
+        const std::uint8_t y_pos = static_cast<std::uint8_t>(
+            cannon_starting_position.y - (bunkers[i].get_height() + 1u));
+
+        bunkers[i] = Bunker({ .x = x_pos, .y = y_pos});
+    }
+}
+
+void Game::update(const double delta_time_ms) noexcept {
+    elapsed_ms += delta_time_ms;
+    update_cannon_bullet();
+    update_alien_bullet();
+    handle_collision();
+    update_swarm();
+    update_saucer();
+    update_cannon();
+}
+
+
+void Game::update_cannon() noexcept {
+    if (cannon_direction != Direction::None
+        && elapsed_ms - last_key_press_ms
+        > cannon_move_timeout
+    ) {
+        cannon_direction = Direction::None;
+    }
+    if (elapsed_ms - last_cannon_move_ms
+        >= cannon_movement_interval
+    ) {
+        if (cannon_direction != Direction::None) {
+            cannon.move(cannon_direction);
+        }
+        last_cannon_move_ms += cannon_movement_interval;
+    }
+}
+
+void Game::update_swarm() noexcept {
+    if (elapsed_ms - last_swarm_move_ms
+        >= swarm_movement_interval
+    ) {
+        swarm.advance();
+        last_swarm_move_ms += swarm_movement_interval;
+    }
+    if (!is_game_over && swarm.has_reached_bottom()) {
+        is_game_over = true;
+    }
+}
+
+void Game::update_saucer() noexcept {
+    if (!saucer.is_active()) {
+        thread_local std::mt19937 generator(std::random_device{}());
+        thread_local std::bernoulli_distribution distribution(
+            saucer_spawn_chance);
+        if (distribution(generator)) {
+            saucer.activate();
+            last_saucer_move_ms = elapsed_ms;
+        }
+    } else if (elapsed_ms - last_saucer_move_ms
+        >= saucer_movement_interval
+    ) {
+        saucer.move();
+        last_saucer_move_ms += saucer_movement_interval;
+    }
+}
+
+void Game::update_cannon_bullet() noexcept {
+    if (elapsed_ms - last_cannon_bullet_move_ms
+        >= bullet_movement_interval
+    ) {
+        if (cannon_bullet.is_active()) {
+            cannon_bullet.move();
+        }
+        last_cannon_bullet_move_ms += bullet_movement_interval;
+    }
+}
+
+void Game::update_alien_bullet() noexcept {
+    if (elapsed_ms - last_alien_bullet_move_ms
+        >= bullet_movement_interval
+    ) {
+        if (alien_bullet.is_active()) {
+            alien_bullet.move();
+        } else {
+            Coordinate random_alien_pos =
+                swarm.get_random_unobstructed_alien_position();
+            if (random_alien_pos.x < grid_width
+                && random_alien_pos.y < grid_height
+            ) {
+                random_alien_pos.y++;
+                alien_bullet.fire(random_alien_pos);
+            }
+        }
+        last_alien_bullet_move_ms += bullet_movement_interval;
+    }
+}
+
+void Game::handle_collision() noexcept {
+    if (cannon_bullet.is_active()) {
+        const Coordinate bullet_pos = cannon_bullet.get_position();
+        const Alien::Species species =
+            swarm.kill_alien(bullet_pos);
+        if (species != Alien::Species::None) {
+            cannon_bullet.deactivate();
+            player.update_score(Alien::species_to_score(species));
+        } else if (bullet_pos == saucer.get_position()) {
+            cannon_bullet.deactivate();
+            saucer.deactivate();
+            player.update_score(saucer.get_score());
+        } else {
+            for (Bunker& bunker : bunkers) {
+                if (bunker.damage_segment(bullet_pos)) {
+                    cannon_bullet.deactivate();
+                    break;
+                }
+            }
+        }
+    }
+    if (!swarm.get_size()) {
+        player.clear_round();
+        cannon.reset_position();
+        cannon_bullet.deactivate();
+        alien_bullet.deactivate();
+        swarm.repopulate();
+    } else {
+        if (alien_bullet.is_active()) {
+            const Coordinate bullet_pos = alien_bullet.get_position();
+            if (bullet_pos == cannon.get_position()) {
+                alien_bullet.deactivate();
+                cannon.reset_position();
+                player.lose_life();
+                if (!player.get_remaining_lives()) {
+                    is_game_over = true;
+                }
+            } else {
+                for (Bunker& bunker : bunkers) {
+                    if (bunker.damage_segment(bullet_pos)) {
+                        alien_bullet.deactivate();
+                        break;
+                    }
+                }
+            }
+        }
+        const std::size_t num_aliens = swarm.get_size();
+        for (Bunker& bunker : bunkers) {
+            for (std::size_t i = 0; i < num_aliens; i++) {
+                bunker.destroy_segment(swarm.get_alien_position(i));
+            }
+        }
+    }
+}
+
+void Game::fire_cannon_bullet() noexcept {
+    if (!cannon_bullet.is_active()) {
+        Coordinate position = cannon.get_position();
+        position.y--;
+        cannon_bullet.fire(position);
+    }
+}
+
+bool Game::is_over() const noexcept {
+    return is_game_over;
+}
+
+void Game::set_cannon_direction(const Direction direction) noexcept {
+    cannon_direction = direction;
+    if (direction != Direction::None) {
+        last_key_press_ms = elapsed_ms;
+    }
+}
+
+double Game::get_elapsed_seconds() const noexcept {
+    return elapsed_ms / millis_per_second;
+}
+
+const Player& Game::get_player() const noexcept {
+    return player;
+}
+
+const Cannon& Game::get_cannon() const noexcept {
+    return cannon;
+}
+
+const Saucer& Game::get_saucer() const noexcept {
+    return saucer;
+}
+
+const Swarm& Game::get_swarm() const noexcept {
+    return swarm;
+}
+
+const Game::Bunkers& Game::get_bunkers() const noexcept {
+    return bunkers;
+}
+
+const CannonBullet& Game::get_cannon_bullet() const noexcept {
+    return cannon_bullet;
+}
+
+const AlienBullet& Game::get_alien_bullet() const noexcept {
+    return alien_bullet;
+}

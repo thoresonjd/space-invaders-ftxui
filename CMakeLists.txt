@@ -14,6 +14,7 @@ add_executable(SpaceInvaders
 	bunker.cpp
 	cannon.cpp
 	config.cpp
+	game.cpp
 	player.cpp
 	result.cpp
 	saucer.cpp
