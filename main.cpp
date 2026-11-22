@@ -281,6 +281,17 @@ ftxui::Element render_scene(const Game& game) {
     if (alien_bullet.is_active()) {
         render_bullet(canvas, alien_bullet);
     }
+    ftxui::Element grid = ftxui::canvas(std::move(canvas));
+    if (game.is_over()) {
+        ftxui::Element game_over = ftxui::text("GAME OVER")
+            | ftxui::bold | ftxui::border
+            | ftxui::color(ftxui::Color::Red)
+            | ftxui::center;
+        grid = ftxui::dbox({
+            std::move(grid),
+            std::move(game_over)
+        });
+    }
     return ftxui::vbox({
         ftxui::text(game_title) | ftxui::bold | ftxui::center,
         ftxui::hbox({
@@ -293,7 +304,7 @@ ftxui::Element render_scene(const Game& game) {
             ftxui::text("Rounds Cleared: ") | ftxui::bold,
             ftxui::text(std::format("{}", player.get_rounds_cleared()))
         }) | ftxui::center,
-        ftxui::canvas(std::move(canvas)) | ftxui::border | ftxui::center,
+        std::move(grid) | ftxui::border | ftxui::center,
         ftxui::hbox({
             ftxui::text(" A/← ") | ftxui::bold | ftxui::inverted,
             ftxui::text(" Move Left  "),
