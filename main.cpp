@@ -272,7 +272,9 @@ ftxui::Element render_scene(const Game& game) {
         render_saucer(canvas, saucer);
     }
     render_bunkers(canvas, bunkers);
-    render_cannon(canvas, cannon);
+    if (player.get_remaining_lives()) {
+        render_cannon(canvas, cannon);
+    }
     if (cannon_bullet.is_active()) {
         render_bullet(canvas, cannon_bullet);
     }
@@ -405,6 +407,9 @@ void space_invaders(Game& game) {
         // Sleep to target desired frames per second
         std::this_thread::sleep_until(last_frame + cpu_yield_time_per_frame);
     }
+
+    // Render one final frame
+    loop.RunOnce();
 }
 
 } // anonymous namespace
