@@ -40,7 +40,8 @@ void Game::init_bunkers() noexcept {
         // Subtract the one more than the height to separate the bunker from the
         // player by one row.
         const std::uint8_t x_pos = static_cast<std::uint8_t>(
-            (grid_width * x_percentage) - (bunkers[i].get_width() / 2u));
+            (grid_width * x_percentage)
+                - static_cast<std::uint8_t>(bunkers[i].get_width() / 2u));
         const std::uint8_t y_pos = static_cast<std::uint8_t>(
             cannon_starting_position.y - (bunkers[i].get_height() + 1u));
 
@@ -56,7 +57,8 @@ void Game::calculate_swarm_speed() noexcept {
     } else if (num_tens_of_aliens <= minimum_swarm_speed) {
         swarm_speed = maximum_swarm_speed;
     } else {
-        swarm_speed = maximum_swarm_speed - num_tens_of_aliens;
+        swarm_speed =
+            static_cast<std::uint8_t>(maximum_swarm_speed - num_tens_of_aliens);
     }
     swarm_movement_interval = millis_per_second / swarm_speed;
 }
