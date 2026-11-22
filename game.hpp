@@ -202,9 +202,12 @@ private:
     double last_alien_bullet_move_ms = 0.0;
 
     /**
-     * @brief The last time, in milliseconds, a key was pressed.
+     * @brief The amount of time, in milliseconds, the cannon must move.
+     *
+     * When the cannon needs to move, accumulate the "delta time" in which the
+     * cannon should move for in future frames.
      */
-    double last_key_press_ms = 0.0;
+    double cannon_must_move_ms = 0.0;
 
     /**
      * @brief Whether the game is over.
@@ -237,8 +240,9 @@ private:
 
     /**
      * @brief Update the cannon.
+     * @param[in] delta_time_ms The change in time in milliseconds.
      */
-    void update_cannon() noexcept;
+    void update_cannon(const double delta_time_ms) noexcept;
 
     /**
      * @brief Update the alien swarm.

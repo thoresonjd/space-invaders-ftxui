@@ -70,24 +70,27 @@ void Game::update(const double delta_time_ms) noexcept {
     handle_collision();
     update_swarm();
     update_saucer();
-    update_cannon();
+    update_cannon(delta_time_ms);
 }
 
-
-void Game::update_cannon() noexcept {
-    if (cannon_direction != Direction::None
-        && elapsed_ms - last_key_press_ms
-        > cannon_move_timeout
-    ) {
+void Game::update_cannon(const double delta_time_ms) noexcept {
+    if (cannon_direction == Direction::None || cannon_must_move_ms <= 0.0) {
         cannon_direction = Direction::None;
+        cannon_must_move_ms = 0.0;
+        last_cannon_move_ms = elapsed_ms;
+        return;
     }
-    if (elapsed_ms - last_cannon_move_ms
-        >= cannon_movement_interval
-    ) {
-        if (cannon_direction != Direction::None) {
-            cannon.move(cannon_direction);
-        }
+
+    const double cannon_move_amount_ms =
+        std::min(delta_time_ms, cannon_must_move_ms);
+    cannon_must_move_ms -= cannon_move_amount_ms;
+
+    if (elapsed_ms - last_cannon_move_ms >= cannon_movement_interval) {
+        cannon.move(cannon_direction);
         last_cannon_move_ms += cannon_movement_interval;
+    }
+    if (cannon_must_move_ms <= 0.0) {
+        cannon_direction = Direction::None;
     }
 }
 
@@ -224,9 +227,19 @@ bool Game::is_over() const noexcept {
 }
 
 void Game::set_cannon_direction(const Direction direction) noexcept {
-    cannon_direction = direction;
-    if (direction != Direction::None) {
-        last_key_press_ms = elapsed_ms;
+    if (direction == Direction::None) {
+        cannon_direction = Direction::None;
+        cannon_must_move_ms = 0.0;
+        return;
+    }
+
+    if (cannon_direction != direction) {
+        cannon_direction = direction;
+        cannon_must_move_ms = cannon_movement_interval;
+    } else {
+        cannon_must_move_ms =
+            std::min(cannon_movement_interval,
+                cannon_must_move_ms + cannon_movement_interval);
     }
 }
 
