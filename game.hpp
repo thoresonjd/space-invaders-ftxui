@@ -32,11 +32,20 @@ private:
     static constexpr double cannon_move_timeout = 50.0;
 
     /**
-     * @brief The speed at which the alien swarm travels across the grid.
+     * @brief The minimum speed at which the alien swarm travels across the
+     * grid.
      *
      * Units are in grid cells per second.
      */
-    static constexpr std::uint8_t swarm_speed = 4u;
+    static constexpr std::uint8_t minimum_swarm_speed = 1u;
+
+    /**
+     * @brief The maximum speed at which the alien swarm travels across the
+     * grid.
+     *
+     * Units are in grid cells per second.
+     */
+    static constexpr std::uint8_t maximum_swarm_speed = 5u;
 
     /**
      * @brief The speed at which the flying saucer travels across the grid.
@@ -69,12 +78,6 @@ private:
      * @brief The number of milliseconds per second.
      */
     static constexpr double millis_per_second = 1'000.0;
-
-    /**
-     * @brief The interval at which the alien swarm moves in milliseconds.
-     */
-    static constexpr double swarm_movement_interval =
-        millis_per_second / swarm_speed;
 
     /**
      * @brief The interval at which the flying saucer moves in milliseconds.
@@ -157,6 +160,18 @@ private:
     Direction cannon_direction = Direction::None;
 
     /**
+     * @brief The speed at which the alien swarm travels across the grid.
+     *
+     * Units are in grid cells per second.
+     */
+    std::uint8_t swarm_speed;
+
+    /**
+     * @brief The interval at which the alien swarm moves in milliseconds.
+     */
+    double swarm_movement_interval;
+
+    /**
      * @brief The total elapsed time in milliseconds.
      */
     double elapsed_ms = 0.0;
@@ -207,6 +222,18 @@ private:
      * empty row.
      */
     void init_bunkers() noexcept;
+
+    /**
+     * @brief Calculate the movement speed of the alien swarm according to how
+     *        many aliens comprise the swarm.
+     *
+     * The speed of the swarm is calculated according to how many tens of aliens
+     * comprise the swarm. Larger swarms move slower; smaller swarms move
+     * faster. When an alien is eliminated from the swarm such that the swarm
+     * size ends in a 9, the swarm increases in speed. A minimum and maximum
+     * speed is enforced.
+     */
+    void calculate_swarm_speed() noexcept;
 
     /**
      * @brief Update the cannon.

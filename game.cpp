@@ -24,6 +24,7 @@ Game::Game(const SpaceInvadersConfig config) noexcept
       swarm(config.num_swarm_rows, config.num_swarm_cols)
 {
     init_bunkers();
+    calculate_swarm_speed();
 }
 
 void Game::init_bunkers() noexcept {
@@ -45,6 +46,19 @@ void Game::init_bunkers() noexcept {
 
         bunkers[i] = Bunker({ .x = x_pos, .y = y_pos});
     }
+}
+
+void Game::calculate_swarm_speed() noexcept {
+    const std::uint8_t num_tens_of_aliens =
+        static_cast<std::uint8_t>(swarm.get_size() / 10u);
+    if (num_tens_of_aliens >= maximum_swarm_speed) {
+        swarm_speed = minimum_swarm_speed;
+    } else if (num_tens_of_aliens <= minimum_swarm_speed) {
+        swarm_speed = maximum_swarm_speed;
+    } else {
+        swarm_speed = maximum_swarm_speed - num_tens_of_aliens;
+    }
+    swarm_movement_interval = millis_per_second / swarm_speed;
 }
 
 void Game::update(const double delta_time_ms) noexcept {
@@ -143,6 +157,7 @@ void Game::handle_collision() noexcept {
         if (species != Alien::Species::None) {
             cannon_bullet.deactivate();
             player.update_score(Alien::species_to_score(species));
+            calculate_swarm_speed();
         } else if (bullet_pos == saucer.get_position()) {
             cannon_bullet.deactivate();
             saucer.deactivate();
@@ -162,6 +177,7 @@ void Game::handle_collision() noexcept {
         cannon_bullet.deactivate();
         alien_bullet.deactivate();
         swarm.repopulate();
+        calculate_swarm_speed();
         for (Bunker& bunker : bunkers) {
             bunker.restore();
         }
