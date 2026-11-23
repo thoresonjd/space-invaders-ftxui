@@ -73,11 +73,11 @@ constexpr std::chrono::milliseconds cpu_yield_time_per_frame =
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept;
 
 /**
- * @brief Convert bunker integrity to a color representation.
+ * @brief Convert bunker integrity to a character representation.
  * @param[in] integrity The bunker integrity/severity of damage taken.
- * @return The color representing the bunker segment.
+ * @return The character representing the bunker segment.
  */
-ftxui::Color bunker_integrity_to_color(
+std::string bunker_integrity_to_character(
     const Bunker::Segment::Integrity integrity) noexcept;
 
 /**
@@ -170,17 +170,18 @@ ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
     return color;
 }
 
-ftxui::Color bunker_integrity_to_color(
+std::string bunker_integrity_to_character(
     const Bunker::Segment::Integrity integrity
 ) noexcept {
-    ftxui::Color color;
+    std::string character;
     switch (integrity) {
-        case Bunker::Segment::Integrity::Strong:    color = ftxui::Color::Green;   break;
-        case Bunker::Segment::Integrity::Fair:      color = ftxui::Color::Yellow;  break;
-        case Bunker::Segment::Integrity::Weak:      color = ftxui::Color::Orange1; break;
-        case Bunker::Segment::Integrity::Destroyed: color = ftxui::Color::White;   break;
+        case Bunker::Segment::Integrity::Strong:    character = "█"; break; // U+2588
+        case Bunker::Segment::Integrity::Fair:      character = "▒"; break; // U+2592
+        case Bunker::Segment::Integrity::Weak:      character = "░"; break; // U+2591
+        case Bunker::Segment::Integrity::Destroyed: character = "";  break;
     }
-    return color;
+    return character;
+
 }
 
 void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
@@ -234,14 +235,14 @@ void render_bullet(ftxui::Canvas& canvas, const Bullet& bullet) {
 
 void render_bunker(ftxui::Canvas& canvas, const Bunker& bunker) {
     ftxui::Cell cell;
-    cell.character = "█";
+    cell.foreground_color = ftxui::Color::Green;
     const std::size_t num_segments = bunker.get_size();
     for (std::size_t i = 0u; i < num_segments; i++) {
         const Coordinate segment_pos = bunker.get_segment_position(i);
         const Bunker::Segment::Integrity segment_integrity =
             bunker.get_segment_integrity(i);
-        cell.foreground_color = bunker_integrity_to_color(segment_integrity);
         if (segment_integrity != Bunker::Segment::Integrity::Destroyed) {
+            cell.character = bunker_integrity_to_character(segment_integrity);
             canvas.DrawCell(
                 segment_pos.x * canvas_width_scalar,
                 segment_pos.y * canvas_height_scalar,
