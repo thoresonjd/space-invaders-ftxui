@@ -27,11 +27,6 @@ class Game {
 private:
 
     /**
-     * @brief The timeout threshold after which the cannon stops moving.
-     */
-    static constexpr double cannon_move_timeout = 50.0;
-
-    /**
      * @brief The minimum speed at which the alien swarm travels across the
      * grid.
      *
