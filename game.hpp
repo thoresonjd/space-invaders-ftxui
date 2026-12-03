@@ -159,12 +159,12 @@ private:
      *
      * Units are in grid cells per second.
      */
-    std::uint8_t swarm_speed;
+    std::uint8_t swarm_speed = 0u;
 
     /**
      * @brief The interval at which the alien swarm moves in milliseconds.
      */
-    double swarm_movement_interval;
+    double swarm_movement_interval = 0.0;
 
     /**
      * @brief The total elapsed time in milliseconds.

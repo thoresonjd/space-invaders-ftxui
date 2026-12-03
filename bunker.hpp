@@ -36,12 +36,12 @@ public:
         /**
          * @brief The position of a segment.
          */
-        Coordinate position;
+        Coordinate position{};
 
         /**
          * @brief The segment integrity (damage taken).
           */
-        Integrity integrity;
+        Integrity integrity = Integrity::Strong;
     };
 
 private:
