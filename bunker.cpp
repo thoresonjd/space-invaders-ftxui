@@ -10,8 +10,8 @@
 #include <cassert>
 
 Bunker::Bunker(const Coordinate top_left) noexcept {
-    assert(top_left.x >= 0u && top_left.x + width - 1 < grid_width);
-    assert(top_left.y >= 0u && top_left.y + height - 1 < grid_height);
+    assert(top_left.x + width - 1 < grid_width);
+    assert(top_left.y + height - 1 < grid_height);
     Coordinate position = top_left;
     for (std::size_t i = 0u; i < total_segments; i++) {
         segments[i].position = position;
