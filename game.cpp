@@ -156,61 +156,79 @@ void Game::update_alien_bullet() noexcept {
 
 void Game::handle_collision() noexcept {
     if (cannon_bullet.is_active()) {
-        const Coordinate bullet_pos = cannon_bullet.get_position();
-        const Alien::Species species =
-            swarm.kill_alien(bullet_pos);
-        if (species != Alien::Species::None) {
-            cannon_bullet.deactivate();
-            player.update_score(Alien::species_to_score(species));
-            calculate_swarm_speed();
-        } else if (saucer.is_active() && bullet_pos == saucer.get_position()) {
-            cannon_bullet.deactivate();
-            saucer.deactivate();
-            player.update_score(saucer.get_score());
-        } else {
-            for (Bunker& bunker : bunkers) {
-                if (bunker.damage_segment(bullet_pos)) {
-                    cannon_bullet.deactivate();
-                    break;
-                }
-            }
-        }
+        handle_cannon_bullet_collision();
     }
     if (!swarm.get_size()) {
-        player.clear_round();
-        cannon.reset_position();
+        commence_new_round();
+        return;
+    }
+    if (alien_bullet.is_active()) {
+        handle_alien_bullet_collision();
+    }
+    handle_swarm_bunker_collision();
+}
+
+void Game::handle_cannon_bullet_collision() noexcept {
+    const Coordinate bullet_pos = cannon_bullet.get_position();
+    const Alien::Species species =
+        swarm.kill_alien(bullet_pos);
+    if (species != Alien::Species::None) {
         cannon_bullet.deactivate();
-        alien_bullet.deactivate();
-        swarm.repopulate();
+        player.update_score(Alien::species_to_score(species));
         calculate_swarm_speed();
+        return;
+    }
+    if (saucer.is_active() && bullet_pos == saucer.get_position()) {
+        cannon_bullet.deactivate();
+        saucer.deactivate();
+        player.update_score(saucer.get_score());
+        return;
+    }
+    handle_bullet_bunker_collision(cannon_bullet);
+}
+
+void Game::handle_alien_bullet_collision() noexcept {
+    const Coordinate bullet_pos = alien_bullet.get_position();
+    if (bullet_pos == cannon.get_position()) {
+        alien_bullet.deactivate();
+        cannon.reset_position();
+        player.lose_life();
+        if (!player.get_remaining_lives()) {
+            is_game_over = true;
+        }
+        return;
+    }
+    handle_bullet_bunker_collision(alien_bullet);
+}
+
+void Game::handle_bullet_bunker_collision(Bullet& bullet) noexcept {
+    const Coordinate bullet_pos = bullet.get_position();
+    for (Bunker& bunker : bunkers) {
+        if (bunker.damage_segment(bullet_pos)) {
+            bullet.deactivate();
+            return;
+        }
+    }
+}
+
+void Game::handle_swarm_bunker_collision() noexcept {
+    const std::size_t num_aliens = swarm.get_size();
+    for (std::size_t i = 0; i < num_aliens; i++) {
         for (Bunker& bunker : bunkers) {
-            bunker.restore();
+            bunker.destroy_segment(swarm.get_alien_position(i));
         }
-    } else {
-        if (alien_bullet.is_active()) {
-            const Coordinate bullet_pos = alien_bullet.get_position();
-            if (bullet_pos == cannon.get_position()) {
-                alien_bullet.deactivate();
-                cannon.reset_position();
-                player.lose_life();
-                if (!player.get_remaining_lives()) {
-                    is_game_over = true;
-                }
-            } else {
-                for (Bunker& bunker : bunkers) {
-                    if (bunker.damage_segment(bullet_pos)) {
-                        alien_bullet.deactivate();
-                        break;
-                    }
-                }
-            }
-        }
-        const std::size_t num_aliens = swarm.get_size();
-        for (Bunker& bunker : bunkers) {
-            for (std::size_t i = 0; i < num_aliens; i++) {
-                bunker.destroy_segment(swarm.get_alien_position(i));
-            }
-        }
+    }
+}
+
+void Game::commence_new_round() noexcept {
+    player.clear_round();
+    cannon.reset_position();
+    cannon_bullet.deactivate();
+    alien_bullet.deactivate();
+    swarm.repopulate();
+    calculate_swarm_speed();
+    for (Bunker& bunker : bunkers) {
+        bunker.restore();
     }
 }
 

@@ -264,6 +264,32 @@ private:
      */
     void handle_collision() noexcept;
 
+    /**
+     * @brief Handle collision with the cannon's bullet.
+     */
+    void handle_cannon_bullet_collision() noexcept;
+
+    /**
+     * @brief Handle collision with the aliens' bullet.
+     */
+    void handle_alien_bullet_collision() noexcept;
+
+    /**
+     * @brief Handle collision between a bullet and the bunkers
+     * @param[in,out] bullet The bullet potentially colliding with a bunker.
+     */
+    void handle_bullet_bunker_collision(Bullet& bullet) noexcept;
+
+    /**
+     * @brief Handle collision between the swarm and the bunkers.
+     */
+    void handle_swarm_bunker_collision() noexcept;
+
+    /**
+     * @brief Advance the game by starting a new round.
+     */
+    void commence_new_round() noexcept;
+
 public:
 
     /**
