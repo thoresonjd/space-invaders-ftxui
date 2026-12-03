@@ -163,7 +163,7 @@ void Game::handle_collision() noexcept {
             cannon_bullet.deactivate();
             player.update_score(Alien::species_to_score(species));
             calculate_swarm_speed();
-        } else if (bullet_pos == saucer.get_position()) {
+        } else if (saucer.is_active() && bullet_pos == saucer.get_position()) {
             cannon_bullet.deactivate();
             saucer.deactivate();
             player.update_score(saucer.get_score());
