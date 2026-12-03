@@ -314,7 +314,7 @@ ftxui::Element render_scene(const Game& game) {
             ftxui::text(" SPACE ") | ftxui::bold | ftxui::inverted,
             ftxui::text(" Shoot  "),
             ftxui::text(" Q ") | ftxui::bold | ftxui::inverted,
-            ftxui::text(" Quit "),
+            ftxui::text(" Quit"),
         }) | ftxui::center
     });
 }
