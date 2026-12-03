@@ -160,27 +160,25 @@ namespace {
 
 ftxui::Color alien_species_to_color(const Alien::Species species) noexcept {
     assert(species != Alien::Species::None);
-    ftxui::Color color;
     switch (species) {
-        case Alien::Species::Squid:   color = ftxui::Color::CyanLight;    break;
-        case Alien::Species::Crab:    color = ftxui::Color::BlueLight;    break;
-        case Alien::Species::Octopus: color = ftxui::Color::MediumPurple; break;
-        case Alien::Species::None:    color = ftxui::Color::White;        break;
+        case Alien::Species::Squid:   return ftxui::Color::CyanLight;
+        case Alien::Species::Crab:    return ftxui::Color::BlueLight;
+        case Alien::Species::Octopus: return ftxui::Color::MediumPurple;
+        case Alien::Species::None:    return ftxui::Color::White;
     }
-    return color;
+    return ftxui::Color::White;
 }
 
 std::string bunker_integrity_to_character(
     const Bunker::Segment::Integrity integrity
 ) noexcept {
-    std::string character;
     switch (integrity) {
-        case Bunker::Segment::Integrity::Strong:    character = "█"; break; // U+2588
-        case Bunker::Segment::Integrity::Fair:      character = "▒"; break; // U+2592
-        case Bunker::Segment::Integrity::Weak:      character = "░"; break; // U+2591
-        case Bunker::Segment::Integrity::Destroyed: character = "";  break;
+        case Bunker::Segment::Integrity::Strong:    return "█"; // U+2588
+        case Bunker::Segment::Integrity::Fair:      return "▒"; // U+2592
+        case Bunker::Segment::Integrity::Weak:      return "░"; // U+2591
+        case Bunker::Segment::Integrity::Destroyed: return "";
     }
-    return character;
+    return "";
 
 }
 
