@@ -15,6 +15,7 @@
 #include "player.hpp"
 #include "saucer.hpp"
 #include "swarm.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <random>
 
