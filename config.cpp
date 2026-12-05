@@ -12,7 +12,9 @@
 #include <cstdint>
 #include <exception>
 #include <filesystem>
+#include <format>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -96,6 +98,20 @@ constexpr std::uint8_t max_swarm_cols =
     static_cast<std::uint8_t>(grid_width / 3u);
 
 /**
+ * @brief A visual description for how to write a configration file.
+ */
+const std::string config_file_format_help = std::format(
+    "Configuration file format:\n"
+    "\tSpaceInvaders\n"
+    "\t{}=[{}...{}]\n"
+    "\t{}=[{}...{}]\n"
+    "\t{}=[{}...{}]",
+    player_lives_key, min_player_lives, max_player_lives,
+    swarm_rows_key, min_swarm_rows, max_swarm_rows,
+    swarm_cols_key, min_swarm_cols, max_swarm_cols
+);
+
+/**
  * @brief The default number of rows in the alien swarm.
  */
 constexpr std::uint8_t default_swarm_rows = 5u;
@@ -169,20 +185,24 @@ SpaceInvadersConfig parse_config_from_file(
 
 } // anonymous namespace
 
-SpaceInvadersConfig parse_config(const std::filesystem::path& path) {
-    SpaceInvadersConfig config;
+SpaceInvadersConfigResult parse_config(const std::filesystem::path& path) {
+    SpaceInvadersConfigResult result;
     try {
-        config = parse_config_from_file(path);
-    } catch (...) {
-        config = default_config;
+        result.config = parse_config_from_file(path);
+        result.warning = std::nullopt;
+    } catch (const std::exception& e) {
+        result.config = default_config;
+        result.warning = e.what();
+        (*result.warning).append("\n");
+        (*result.warning).append(config_file_format_help);
     }
-    assert(config.num_swarm_rows >= min_swarm_rows);
-    assert(config.num_swarm_rows <= max_swarm_rows);
-    assert(config.num_swarm_cols >= min_swarm_cols);
-    assert(config.num_swarm_cols <= max_swarm_cols);
-    assert(config.num_player_lives > 0u);
-    assert(config.num_player_lives <= max_player_lives);
-    return config;
+    assert(result.config.num_swarm_rows >= min_swarm_rows);
+    assert(result.config.num_swarm_rows <= max_swarm_rows);
+    assert(result.config.num_swarm_cols >= min_swarm_cols);
+    assert(result.config.num_swarm_cols <= max_swarm_cols);
+    assert(result.config.num_player_lives > 0u);
+    assert(result.config.num_player_lives <= max_player_lives);
+    return result;
 }
 
 namespace {

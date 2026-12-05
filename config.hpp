@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 
 /**
  * @brief Configuration data for Space Invaders.
@@ -32,13 +33,30 @@ struct SpaceInvadersConfig {
 };
 
 /**
+ * @brief The result of parsing the configuration file for Space Invaders.
+ */
+struct SpaceInvadersConfigResult {
+
+    /**
+     * @brief The Space Invaders configuration data.
+     */
+    SpaceInvadersConfig config;
+
+    /**
+     * @brief A warning, if any, after parsing the configuration.
+     */
+    std::optional<std::string> warning;
+};
+
+/**
  * @brief Parse the Space Invaders configuration from a file.
  *
  * If the configuration file is invalid in any way, a default configuration is
  * used instead.
  *
  * @param[in] path The configuration file path.
- * @return The structure containing the parsed configuration data.
+ * @return The structure containing the parsed configuration data and a warning
+ *         if there was an issue parsing the configuration file.
  */
-SpaceInvadersConfig parse_config(const std::filesystem::path& path);
+SpaceInvadersConfigResult parse_config(const std::filesystem::path& path);
 

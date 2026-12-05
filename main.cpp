@@ -385,8 +385,13 @@ void try_space_invaders() {
 
         // Parse Space Invaders configuration from file
         const std::filesystem::path config_file("config.txt");
-        SpaceInvadersConfig config = parse_config(config_file);
-        Game game(config);
+        SpaceInvadersConfigResult config_result = parse_config(config_file);
+        if (config_result.warning) {
+            std::println("WARNING: Failed to parse configuration file");
+            std::println("Falling back to defaults");
+            std::println("{}\n", config_result.warning.value());
+        }
+        Game game(config_result.config);
 
         // Play Space Invaders
         space_invaders(game);
