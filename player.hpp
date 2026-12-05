@@ -18,7 +18,7 @@ private:
     /**
      * @brief The maximum allowed player score.
      */
-    static constexpr std::uint32_t max_player_score = 10'000u;
+    static constexpr std::uint32_t max_player_score = 999'999u;
 
     /**
      * @brief The number of lives the player has remaining.
