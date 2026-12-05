@@ -403,7 +403,7 @@ void try_space_invaders() {
         const Player& player = game.get_player();
         write_results_to_file(
             output_file, game.get_elapsed_seconds(),
-            player.get_score(), player.get_aliens_eliminated(),
+            player.get_score(), player.get_enemies_eliminated(),
             player.get_rounds_cleared());
 
     } catch (const std::exception& e) {

@@ -38,9 +38,9 @@ private:
     std::uint32_t rounds_cleared = 0u;
 
     /**
-     * @brief The number of aliens eliminated by the player.
+     * @brief The number of enemies (aliens, saucers) eliminated by the player.
      */
-    std::uint32_t aliens_eliminated = 0u;
+    std::uint32_t enemies_eliminated = 0u;
 
 public:
 
@@ -85,10 +85,10 @@ public:
     std::uint32_t get_rounds_cleared() const noexcept;
 
     /**
-     * @brief Retrieve the player's number of aliens eliminated.
-     * @return The player's number of aliens eliminated.
+     * @brief Retrieve the player's number of enemies eliminated.
+     * @return The player's number of enemies eliminated.
      */
-    std::uint32_t get_aliens_eliminated() const noexcept;
+    std::uint32_t get_enemies_eliminated() const noexcept;
 
     /**
      * @brief Retrieve the player's number of remaining lives.

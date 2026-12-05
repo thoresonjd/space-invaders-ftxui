@@ -25,7 +25,7 @@ void Player::clear_round() noexcept {
 }
 
 void Player::update_score(const std::uint8_t score_addend) noexcept {
-    aliens_eliminated++;
+    enemies_eliminated++;
     if (score == max_player_score) {
         return;
     }
@@ -47,8 +47,8 @@ std::uint32_t Player::get_rounds_cleared() const noexcept {
     return rounds_cleared;
 }
 
-std::uint32_t Player::get_aliens_eliminated() const noexcept {
-    return aliens_eliminated;
+std::uint32_t Player::get_enemies_eliminated() const noexcept {
+    return enemies_eliminated;
 }
 
 std::uint8_t Player::get_remaining_lives() const noexcept {

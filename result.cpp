@@ -40,9 +40,9 @@ const std::string time_units_label = "seconds";
 const std::string player_score_label = "Score";
 
 /**
- * @brief The label for the output aliens eliminated.
+ * @brief The label for the output enemies eliminated.
  */
-const std::string player_aliens_eliminated_label = "Aliens Eliminated";
+const std::string player_enemies_eliminated_label = "Enemies Eliminated";
 
 /**
  * @brief The label for the output number of rounds cleared by the player.
@@ -60,7 +60,7 @@ void write_results_to_file(
     const std::filesystem::path& path,
     const double elapsed_time_seconds,
     const std::uint32_t player_score,
-    const std::uint32_t player_aliens_eliminated,
+    const std::uint32_t player_enemies_eliminated,
     const std::uint32_t player_rounds_cleared
 ) {
     std::ofstream file(path);
@@ -76,8 +76,8 @@ void write_results_to_file(
         << static_cast<std::uint64_t>(elapsed_time_seconds) << ' '
         << time_units_label;
     file << '\n' << player_score_label << ": " << player_score;
-    file << '\n' << player_aliens_eliminated_label << ": "
-        << player_aliens_eliminated;
+    file << '\n' << player_enemies_eliminated_label << ": "
+        << player_enemies_eliminated;
     file << '\n' << player_rounds_cleared_label
         << ": " << player_rounds_cleared << '\n';
 }
