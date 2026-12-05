@@ -81,6 +81,13 @@ std::string bunker_integrity_to_character(
     const Bunker::Segment::Integrity integrity) noexcept;
 
 /**
+ * @brief Convert the game status to a string representation.
+ * @param[in] status The game status.
+ * @return The string representing the game status.
+ */
+std::string game_status_to_string(const Game::Status status) noexcept;
+
+/**
  * @brief Render the alien swarm.
  * @param[in] canvas The canvas to render to.
  * @param[in] swarm The swarm to render.
@@ -182,6 +189,18 @@ std::string bunker_integrity_to_character(
 
 }
 
+std::string game_status_to_string(const Game::Status status) noexcept {
+    switch (status) {
+        case Game::Status::Playing:
+            return "The game is in progress.";
+        case Game::Status::OutOfLives:
+            return "The player has no lives remaining.";
+        case Game::Status::SwarmReachedBottom:
+            return "The swarm has reached the bottom of the world.";
+    }
+    return "";
+}
+
 void render_swarm(ftxui::Canvas& canvas, const Swarm& swarm) {
     ftxui::Cell cell;
     cell.character = "█";
@@ -281,10 +300,14 @@ ftxui::Element render_scene(const Game& game) {
         render_bullet(canvas, alien_bullet);
     }
     ftxui::Element grid = ftxui::canvas(std::move(canvas));
-    if (game.is_over()) {
-        ftxui::Element game_over = ftxui::text("GAME OVER")
-            | ftxui::bold | ftxui::border
+    Game::Status game_status = game.get_status();
+    if (game_status != Game::Status::Playing) {
+        ftxui::Element game_over = ftxui::vbox({
+            ftxui::text("GAME OVER") | ftxui::bold | ftxui::center,
+            ftxui::text(game_status_to_string(game_status)) | ftxui::center
+        }) | ftxui::border
             | ftxui::color(ftxui::Color::Red)
+            | ftxui::clear_under
             | ftxui::center;
         grid = ftxui::dbox({
             std::move(grid),
@@ -399,7 +422,7 @@ void space_invaders(Game& game) {
     // Game loop
     time_point last_frame = hirez_clock::now();
     ftxui::Loop loop(&app, component);
-    while (!loop.HasQuitted() && !game.is_over()) {
+    while (!loop.HasQuitted() && game.get_status() == Game::Status::Playing) {
         // Time calculation
         time_point current_frame = hirez_clock::now();
         delta_time_ms = (duration(current_frame - last_frame)).count();

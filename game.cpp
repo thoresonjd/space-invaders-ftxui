@@ -102,8 +102,8 @@ void Game::update_swarm() noexcept {
         swarm.advance();
         last_swarm_move_ms += swarm_movement_interval;
     }
-    if (!is_game_over && swarm.has_reached_bottom()) {
-        is_game_over = true;
+    if (status == Status::Playing && swarm.has_reached_bottom()) {
+        status = Status::SwarmReachedBottom;
     }
 }
 
@@ -195,7 +195,7 @@ void Game::handle_alien_bullet_collision() noexcept {
         cannon.reset_position();
         player.lose_life();
         if (!player.get_remaining_lives()) {
-            is_game_over = true;
+            status = Status::OutOfLives;
         }
         return;
     }
@@ -241,10 +241,6 @@ void Game::fire_cannon_bullet() noexcept {
     }
 }
 
-bool Game::is_over() const noexcept {
-    return is_game_over;
-}
-
 void Game::set_cannon_direction(const Direction direction) noexcept {
     if (direction == Direction::None) {
         cannon_direction = Direction::None;
@@ -264,6 +260,10 @@ void Game::set_cannon_direction(const Direction direction) noexcept {
 
 double Game::get_elapsed_seconds() const noexcept {
     return elapsed_ms / millis_per_second;
+}
+
+Game::Status Game::get_status() const noexcept {
+    return status;
 }
 
 const Player& Game::get_player() const noexcept {

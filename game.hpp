@@ -108,11 +108,25 @@ private:
 public:
 
     /**
+     * @brief Enumeration of all possible game statuses.
+     */
+    enum class Status {
+        Playing,
+        OutOfLives,
+        SwarmReachedBottom
+    };
+
+    /**
      * @brief A collection of destructible bunkers.
      */
     using Bunkers = std::array<Bunker, num_bunkers>;
 
 private:
+
+    /**
+     * @brief The current status of the game.
+     */
+    Status status = Status::Playing;
 
     /**
      * @brief The player's data.
@@ -203,11 +217,6 @@ private:
      * cannon should move for in future frames.
      */
     double cannon_must_move_ms = 0.0;
-
-    /**
-     * @brief Whether the game is over.
-     */
-    bool is_game_over = false;
 
     /**
      * @brief Create the bunkers.
@@ -315,12 +324,6 @@ public:
     void fire_cannon_bullet() noexcept;
 
     /**
-     * @brief Determine if the game is over.
-     * @return True if the game is over, false otherwise.
-     */
-    bool is_over() const noexcept;
-
-    /**
      * @brief Set the cannon's direction of movement.
      */
     void set_cannon_direction(const Direction direction) noexcept;
@@ -329,6 +332,12 @@ public:
      * @brief Retrieve the elapsed play time in seconds.
      */
     double get_elapsed_seconds() const noexcept;
+
+    /**
+     * @brief Retrieve the current game status.
+     * @return The game status.
+     */
+    Status get_status() const noexcept;
 
     /**
      * @brief Retrieve the player.
