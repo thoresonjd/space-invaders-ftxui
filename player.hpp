@@ -73,6 +73,12 @@ public:
     std::uint32_t get_score() const noexcept;
 
     /**
+     * @brief Retrieve the maximum possible player score.
+     * @return The maximum player score.
+     */
+    std::uint32_t get_max_score() const noexcept;
+
+    /**
      * @brief Retrieve the player's number of rounds cleared.
      * @return The player's number of cleared rounds.
      */

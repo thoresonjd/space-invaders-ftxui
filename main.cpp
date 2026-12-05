@@ -314,12 +314,14 @@ ftxui::Element render_scene(const Game& game) {
             std::move(game_over)
         });
     }
+    const std::uint32_t score = player.get_score();
+    const std::uint32_t max_score = player.get_max_score();
     return ftxui::vbox({
         ftxui::text(game_title) | ftxui::bold | ftxui::center,
         ftxui::hbox({
             ftxui::text("Score: ") | ftxui::bold,
-            ftxui::text(std::format("{}", player.get_score())),
-            ftxui::text("  "),
+            ftxui::text(std::format("{} ", score)),
+            score == max_score ? ftxui::text("(MAX)  ") : ftxui::text("  "),
             ftxui::text("Lives: ") | ftxui::bold,
             ftxui::text(std::format("{}", player.get_remaining_lives())),
             ftxui::text("  "),
