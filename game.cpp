@@ -72,6 +72,7 @@ void Game::update(const double delta_time_ms) noexcept {
     update_swarm();
     update_saucer();
     update_cannon(delta_time_ms);
+    handle_collision();
 }
 
 void Game::update_cannon(const double delta_time_ms) noexcept {
