@@ -9,9 +9,7 @@
 #include <cassert>
 #include <cstdint>
 
-Player::Player(
-    const std::uint8_t starting_lives
-) noexcept
+Player::Player(const std::uint8_t starting_lives) noexcept
     : lives(starting_lives)
 {}
 

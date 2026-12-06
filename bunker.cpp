@@ -27,7 +27,8 @@ Bunker::Bunker(const Coordinate top_left) noexcept {
 bool Bunker::damage_segment(const Coordinate position) noexcept {
     for (Segment& segment : segments) {
         if (segment.position == position
-            && segment.integrity != Segment::Integrity::Destroyed) {
+            && segment.integrity != Segment::Integrity::Destroyed
+        ) {
             segment.integrity = static_cast<Segment::Integrity>(
                 static_cast<std::uint8_t>(segment.integrity) - 1u);
             return true;
@@ -57,12 +58,16 @@ std::size_t Bunker::get_size() const noexcept {
     return total_segments;
 }
 
-Bunker::Segment::Integrity Bunker::get_segment_integrity(const std::size_t index) const noexcept {
+Bunker::Segment::Integrity Bunker::get_segment_integrity(
+    const std::size_t index
+) const noexcept {
     assert(index < total_segments);
     return segments[index].integrity;
 }
 
-Coordinate Bunker::get_segment_position(const std::size_t index) const noexcept {
+Coordinate Bunker::get_segment_position(
+    const std::size_t index
+) const noexcept {
     assert(index < total_segments);
     return segments[index].position;
 }

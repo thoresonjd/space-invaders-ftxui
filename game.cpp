@@ -97,9 +97,7 @@ void Game::update_cannon(const double delta_time_ms) noexcept {
 }
 
 void Game::update_swarm() noexcept {
-    if (elapsed_ms - last_swarm_move_ms
-        >= swarm_movement_interval
-    ) {
+    if (elapsed_ms - last_swarm_move_ms >= swarm_movement_interval) {
         swarm.advance();
         last_swarm_move_ms += swarm_movement_interval;
     }
@@ -117,18 +115,14 @@ void Game::update_saucer() noexcept {
             saucer.activate();
             last_saucer_move_ms = elapsed_ms;
         }
-    } else if (elapsed_ms - last_saucer_move_ms
-        >= saucer_movement_interval
-    ) {
+    } else if (elapsed_ms - last_saucer_move_ms >= saucer_movement_interval) {
         saucer.move();
         last_saucer_move_ms += saucer_movement_interval;
     }
 }
 
 void Game::update_cannon_bullet() noexcept {
-    if (elapsed_ms - last_cannon_bullet_move_ms
-        >= bullet_movement_interval
-    ) {
+    if (elapsed_ms - last_cannon_bullet_move_ms >= bullet_movement_interval) {
         if (cannon_bullet.is_active()) {
             cannon_bullet.move();
         }
@@ -137,9 +131,7 @@ void Game::update_cannon_bullet() noexcept {
 }
 
 void Game::update_alien_bullet() noexcept {
-    if (elapsed_ms - last_alien_bullet_move_ms
-        >= bullet_movement_interval
-    ) {
+    if (elapsed_ms - last_alien_bullet_move_ms >= bullet_movement_interval) {
         if (alien_bullet.is_active()) {
             alien_bullet.move();
         } else {
@@ -157,20 +149,19 @@ void Game::update_alien_bullet() noexcept {
 }
 
 void Game::handle_collision() noexcept {
-    if (cannon_bullet.is_active()) {
-        handle_cannon_bullet_collision();
-    }
+    handle_cannon_bullet_collision();
     if (!swarm.get_size()) {
         commence_new_round();
         return;
     }
-    if (alien_bullet.is_active()) {
-        handle_alien_bullet_collision();
-    }
+    handle_alien_bullet_collision();
     handle_swarm_bunker_collision();
 }
 
 void Game::handle_cannon_bullet_collision() noexcept {
+    if (!cannon_bullet.is_active()) {
+        return;
+    }
     const Coordinate bullet_pos = cannon_bullet.get_position();
     const Alien::Species species =
         swarm.kill_alien(bullet_pos);
@@ -190,6 +181,9 @@ void Game::handle_cannon_bullet_collision() noexcept {
 }
 
 void Game::handle_alien_bullet_collision() noexcept {
+    if (!alien_bullet.is_active()) {
+        return;
+    }
     const Coordinate bullet_pos = alien_bullet.get_position();
     if (bullet_pos == cannon.get_position()) {
         alien_bullet.deactivate();
@@ -248,7 +242,6 @@ void Game::set_cannon_direction(const Direction direction) noexcept {
         cannon_must_move_ms = 0.0;
         return;
     }
-
     if (cannon_direction != direction) {
         cannon_direction = direction;
     }
