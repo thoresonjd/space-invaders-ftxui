@@ -9,9 +9,10 @@
 #include "grid.hpp"
 #include "direction.hpp"
 
-Cannon::Cannon(
-    const Coordinate cannon_position
-) noexcept: position(cannon_position), original_position(cannon_position) {}
+Cannon::Cannon(const Coordinate cannon_position) noexcept
+    : position(cannon_position),
+      original_position(cannon_position)
+{}
 
 void Cannon::move(const Direction direction) noexcept {
     switch (direction) {

@@ -13,7 +13,10 @@
 Alien::Alien(
     const Species alien_species,
     const Coordinate starting_position
-) noexcept: species(alien_species), position(starting_position) {
+) noexcept
+    : species(alien_species),
+      position(starting_position)
+{
     assert(alien_species != Species::None);
 }
 

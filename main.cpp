@@ -320,11 +320,10 @@ ftxui::Element render_scene(const Game& game) {
         ftxui::text(game_title) | ftxui::bold | ftxui::center,
         ftxui::hbox({
             ftxui::text("Score: ") | ftxui::bold,
-            ftxui::text(std::format("{} ", score)),
-            score == max_score ? ftxui::text("(MAX)  ") : ftxui::text("  "),
+            ftxui::text(std::format("{}", score)),
+            score == max_score ? ftxui::text(" (MAX)  ") : ftxui::text("  "),
             ftxui::text("Lives: ") | ftxui::bold,
-            ftxui::text(std::format("{}", player.get_remaining_lives())),
-            ftxui::text("  "),
+            ftxui::text(std::format("{}  ", player.get_remaining_lives())),
             ftxui::text("Rounds Cleared: ") | ftxui::bold,
             ftxui::text(std::format("{}", player.get_rounds_cleared()))
         }) | ftxui::center,
