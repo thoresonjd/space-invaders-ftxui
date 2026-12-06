@@ -250,12 +250,8 @@ void Game::set_cannon_direction(const Direction direction) noexcept {
 
     if (cannon_direction != direction) {
         cannon_direction = direction;
-        cannon_must_move_ms = cannon_movement_interval;
-    } else {
-        cannon_must_move_ms =
-            std::min(cannon_movement_interval,
-                cannon_must_move_ms + cannon_movement_interval);
     }
+    cannon_must_move_ms = cannon_movement_interval;
 }
 
 double Game::get_elapsed_seconds() const noexcept {
