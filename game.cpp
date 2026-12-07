@@ -221,6 +221,7 @@ void Game::commence_new_round() noexcept {
     cannon.reset_position();
     cannon_bullet.deactivate();
     alien_bullet.deactivate();
+    saucer.deactivate();
     swarm.repopulate();
     calculate_swarm_speed();
     for (Bunker& bunker : bunkers) {
