@@ -5,8 +5,8 @@
  * @date Fall 2026
  */
 
-#include "config.hpp"
-#include "grid.hpp"
+#include <config.hpp>
+#include <grid.hpp>
 #include <array>
 #include <cassert>
 #include <cstdint>

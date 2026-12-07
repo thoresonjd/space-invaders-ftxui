@@ -5,9 +5,9 @@
  * @date Fall 2026
  */
 
-#include "alien.hpp"
-#include "grid.hpp"
-#include "direction.hpp"
+#include <alien.hpp>
+#include <grid.hpp>
+#include <direction.hpp>
 #include <cassert>
 
 Alien::Alien(

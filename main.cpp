@@ -5,18 +5,18 @@
  * @date Fall 2026
  */
 
-#include "alien.hpp"
-#include "bullet.hpp"
-#include "bunker.hpp"
-#include "cannon.hpp"
-#include "config.hpp"
-#include "direction.hpp"
-#include "game.hpp"
-#include "grid.hpp"
-#include "player.hpp"
-#include "result.hpp"
-#include "saucer.hpp"
-#include "swarm.hpp"
+#include <alien.hpp>
+#include <bullet.hpp>
+#include <bunker.hpp>
+#include <cannon.hpp>
+#include <config.hpp>
+#include <direction.hpp>
+#include <game.hpp>
+#include <grid.hpp>
+#include <player.hpp>
+#include <result.hpp>
+#include <saucer.hpp>
+#include <swarm.hpp>
 #include <ftxui/ftxui.hpp>
 #include <cassert>
 #include <cctype>

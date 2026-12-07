@@ -7,19 +7,22 @@ cmake_minimum_required(VERSION 4.2.3)
 
 # Space Invaders
 project(SpaceInvaders)
+set(INCLUDE_DIR include)
+set(SRC_DIR src)
 add_executable(SpaceInvaders
 	main.cpp
-	alien.cpp
-	bullet.cpp
-	bunker.cpp
-	cannon.cpp
-	config.cpp
-	game.cpp
-	player.cpp
-	result.cpp
-	saucer.cpp
-	swarm.cpp
+	${SRC_DIR}/alien.cpp
+	${SRC_DIR}/bullet.cpp
+	${SRC_DIR}/bunker.cpp
+	${SRC_DIR}/cannon.cpp
+	${SRC_DIR}/config.cpp
+	${SRC_DIR}/game.cpp
+	${SRC_DIR}/player.cpp
+	${SRC_DIR}/result.cpp
+	${SRC_DIR}/saucer.cpp
+	${SRC_DIR}/swarm.cpp
 )
+target_include_directories(SpaceInvaders PRIVATE ${INCLUDE_DIR})
 
 # FTXUI
 add_subdirectory(external/ftxui)
