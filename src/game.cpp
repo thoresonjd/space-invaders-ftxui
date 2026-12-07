@@ -5,16 +5,16 @@
  * @date Fall 2026
  */
 
-#include "game.hpp"
-#include "bunker.hpp"
-#include "bullet.hpp"
-#include "cannon.hpp"
-#include "config.hpp"
-#include "direction.hpp"
-#include "grid.hpp"
-#include "player.hpp"
-#include "saucer.hpp"
-#include "swarm.hpp"
+#include <game.hpp>
+#include <bunker.hpp>
+#include <bullet.hpp>
+#include <cannon.hpp>
+#include <config.hpp>
+#include <direction.hpp>
+#include <grid.hpp>
+#include <player.hpp>
+#include <saucer.hpp>
+#include <swarm.hpp>
 #include <algorithm>
 #include <cstdint>
 #include <random>

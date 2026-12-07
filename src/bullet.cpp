@@ -5,8 +5,8 @@
  * @date Fall 2026
  */
 
-#include "bullet.hpp"
-#include "grid.hpp"
+#include <bullet.hpp>
+#include <grid.hpp>
 
 void Bullet::fire(const Coordinate starting_position) noexcept {
     set_position(starting_position);

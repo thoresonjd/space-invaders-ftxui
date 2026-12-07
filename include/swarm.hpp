@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include "alien.hpp"
-#include "grid.hpp"
-#include "direction.hpp"
+#include <alien.hpp>
+#include <grid.hpp>
+#include <direction.hpp>
 #include <cstdint>
 #include <vector>
 

@@ -5,9 +5,9 @@
  * @date Fall 2026
  */
 
-#include "cannon.hpp"
-#include "grid.hpp"
-#include "direction.hpp"
+#include <cannon.hpp>
+#include <grid.hpp>
+#include <direction.hpp>
 
 Cannon::Cannon(const Coordinate cannon_position) noexcept
     : position(cannon_position),

@@ -5,9 +5,9 @@
  * @date Fall 2026
  */
 
-#include "swarm.hpp"
-#include "grid.hpp"
-#include "direction.hpp"
+#include <swarm.hpp>
+#include <grid.hpp>
+#include <direction.hpp>
 #include <algorithm>
 #include <array>
 #include <cassert>

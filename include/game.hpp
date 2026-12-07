@@ -7,15 +7,15 @@
 
 #pragma once
 
-#include "bunker.hpp"
-#include "bullet.hpp"
-#include "cannon.hpp"
-#include "config.hpp"
-#include "direction.hpp"
-#include "grid.hpp"
-#include "player.hpp"
-#include "saucer.hpp"
-#include "swarm.hpp"
+#include <bunker.hpp>
+#include <bullet.hpp>
+#include <cannon.hpp>
+#include <config.hpp>
+#include <direction.hpp>
+#include <grid.hpp>
+#include <player.hpp>
+#include <saucer.hpp>
+#include <swarm.hpp>
 #include <array>
 #include <cstdint>
 #include <string>

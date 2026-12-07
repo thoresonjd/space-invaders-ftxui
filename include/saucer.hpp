@@ -7,8 +7,8 @@
 
 #pragma once
 
-#include "grid.hpp"
-#include "direction.hpp"
+#include <grid.hpp>
+#include <direction.hpp>
 #include <cstdint>
 
 /**

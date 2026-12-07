@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "grid.hpp"
+#include <grid.hpp>
 
 /**
  * @brief A projectile that an entity may fire.
